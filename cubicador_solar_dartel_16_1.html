@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cubicador Solar FV · Multi-Panel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#0a0f1e;--bg2:#0d1428;--bg3:#111c35;--panel:#141e38;
+  --b1:#1e2d50;--b2:#2a3d6a;
+  --ac:#00c2ff;--ac2:#0088cc;--ac3:#00ff88;
+  --gold:#ffb800;--or:#ff6600;--red:#dd2200;--pur:#8833cc;
+  --gr:#22aa44;--tx:#e8f0ff;--tx2:#8899cc;--tx3:#4a5a88;--cpt:#00ffcc;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;}
+body{height:100%;overflow:hidden;scrollbar-width:thin;}
+body{background:var(--bg);color:var(--tx);font-family:'Exo 2',sans-serif;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(0,194,255,.08),transparent 50%),
+  radial-gradient(ellipse at 80% 100%,rgba(0,255,136,.05),transparent 50%);}
+header{height:54px;background:linear-gradient(135deg,#0d1428,#111c35);
+  border-bottom:1px solid var(--b1);display:flex;align-items:center;
+  padding:0 18px;gap:11px;flex-shrink:0;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ac),var(--ac3),transparent);}
+.logo{width:32px;height:32px;background:linear-gradient(135deg,var(--ac),var(--ac3));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;
+  box-shadow:0 0 14px rgba(0,194,255,.3);flex-shrink:0;}
+.htitle{font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.htitle span{color:var(--ac);}
+.hsub{font-size:11px;color:var(--tx2);letter-spacing:1px;}
+.badge{margin-left:auto;background:rgba(0,194,255,.1);border:1px solid var(--ac);
+  color:var(--ac);font-size:10px;font-family:'Rajdhani',sans-serif;
+  padding:3px 10px;border-radius:20px;letter-spacing:1px;flex-shrink:0;}
+.app{display:flex;height:calc(100vh - 76px);overflow:hidden;position:relative;}
+.sidebar{width:300px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b1);
+  overflow-y:auto;padding:12px;height:100%;
+  scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;height:100%;}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--b1);flex-shrink:0;}
+.tab{padding:10px 22px;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none;}
+.tab:hover{color:var(--tx2);}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac);}
+.panel{flex:1;overflow-y:auto;display:none;
+  scrollbar-width:thin;scrollbar-color:var(--b2) var(--bg2);}
+.panel.on{display:block;}
+.panel::-webkit-scrollbar{width:5px;}
+.panel::-webkit-scrollbar-track{background:var(--bg2);}
+.panel::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px;}
+.panel::-webkit-scrollbar-thumb:hover{background:var(--ac2);}
+.sidebar{scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.st{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--ac);margin-bottom:9px;padding-bottom:5px;
+  border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:5px;}
+.st::before{content:'';width:3px;height:11px;background:var(--ac);border-radius:2px;}
+.fs{margin-bottom:16px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.fl label{display:block;font-size:10px;color:var(--tx2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.fl input,.fl select{width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:5px;
+  padding:7px 10px;color:var(--tx);font-family:'Exo 2',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.fl input:focus,.fl select:focus{border-color:var(--ac);}
+.fl input[type=number]{-moz-appearance:textfield;}
+.fl input[type=number]::-webkit-outer-spin-button,.fl input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.ficha{background:rgba(0,194,255,.05);border:1px solid rgba(0,194,255,.2);border-radius:7px;padding:10px;margin-bottom:14px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;}
+.fgrid .k{color:var(--tx2);display:block;font-size:10px;margin-bottom:1px;}.fgrid .v{color:var(--tx);font-weight:600;font-size:13px;}
+.fgrid .va{color:var(--ac);font-weight:600;}.fgrid .vg{color:var(--ac3);font-weight:600;}
+.ssel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px;}
+.sopt{border:2px solid var(--b1);border-radius:10px;padding:0;cursor:pointer;text-align:center;
+  transition:all .25s;background:var(--bg3);user-select:none;overflow:hidden;position:relative;}
+.sopt:hover{border-color:var(--b2);transform:translateY(-1px);}
+.sopt.on{border-color:var(--ac);background:rgba(0,194,255,.07);box-shadow:0 0 16px rgba(0,194,255,.15);}
+.sopt.on::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),var(--ac3),transparent);}
+.sopt-img{width:100%;height:88px;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.2);}
+.sopt-img svg{width:100%;height:100%;max-height:70px;}
+.sopt-info{padding:7px 10px 10px;}
+.sopt .sn{font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2);font-weight:600;}
+.sopt.on .sn{color:var(--ac);}
+.sopt .sd{font-size:10px;color:var(--tx3);margin-top:2px;}
+.cg{display:flex;flex-direction:column;gap:5px;}
+.ci{display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 8px;
+  background:var(--bg3);border:1px solid var(--b1);border-radius:5px;transition:border-color .2s;user-select:none;}
+.ci input{display:none;}
+.cb{width:13px;height:13px;border:2px solid var(--b2);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.ci input:checked~.cb{background:var(--ac);border-color:var(--ac);}
+.ci input:checked~.cb::after{content:'✓';color:#000;font-size:8px;font-weight:bold;}
+.cl{font-size:11px;color:var(--tx2);}
+.ci input:checked~.cl{color:var(--tx);}
+.bcalc{width:100%;padding:12px;background:linear-gradient(135deg,var(--ac2),var(--ac));border:none;border-radius:7px;
+  color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;box-shadow:0 4px 16px rgba(0,194,255,.3);margin-top:5px;transition:all .2s;}
+.bcalc:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,194,255,.45);}
+.breset{width:100%;padding:8px;background:transparent;border:1px solid var(--b2);border-radius:7px;
+  color:var(--tx2);font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:5px;transition:all .2s;}
+.breset:hover{border-color:var(--ac);color:var(--ac);}
+.rpad{padding:14px;}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--tx3);}
+.eico{font-size:44px;opacity:.2;}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.sc{background:var(--panel);border:1px solid var(--b1);border-radius:8px;padding:10px;text-align:center;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.bl::before{background:var(--ac);}.sc.gn::before{background:var(--ac3);}.sc.gd::before{background:var(--gold);}.sc.or::before{background:var(--or);}
+.sv{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;line-height:1;margin-bottom:4px;}
+.sc.bl .sv{color:var(--ac);}.sc.gn .sv{color:var(--ac3);}.sc.gd .sv{color:var(--gold);}.sc.or .sv{color:var(--or);}
+.su{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;}
+.sl{font-size:11px;color:var(--tx2);margin-top:5px;letter-spacing:.5px;}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.dc{background:var(--panel);border:1px solid var(--b1);border-radius:7px;padding:9px 11px;}
+.dl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;}
+.dv{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:600;color:var(--tx);}
+.du{font-size:10px;color:var(--tx2);}
+.dn{font-size:10px;color:var(--tx3);margin-top:2px;}
+.mwrap{background:var(--panel);border:1px solid var(--b1);border-radius:8px;overflow:hidden;margin-bottom:10px;}
+.mhdr{background:var(--bg3);padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--b1);}
+.mhdr h3{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 16px;text-align:left;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--b1);background:var(--bg3);}
+tbody tr{border-bottom:1px solid var(--b1);transition:background .1s;}
+tbody tr:hover{background:rgba(0,194,255,.04);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:12px 16px;font-size:13px;color:var(--tx2);vertical-align:middle;}
+td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle;flex-shrink:0;}
+.qty{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;padding:2px 10px;border-radius:20px;display:inline-block;min-width:44px;text-align:center;border:1px solid;}
+.qty.bl{background:rgba(0,194,255,.1);border-color:rgba(0,194,255,.3);color:var(--ac);}
+.qty.or{background:rgba(255,102,0,.1);border-color:rgba(255,102,0,.3);color:var(--or);}
+.qty.gn{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.3);color:var(--ac3);}
+.qty.gd{background:rgba(255,184,0,.1);border-color:rgba(255,184,0,.3);color:var(--gold);}
+.qty.cy{background:rgba(0,255,204,.1);border-color:rgba(0,255,204,.3);color:var(--cpt);}
+.sinfo{border-radius:7px;padding:9px 13px;margin-bottom:10px;}
+.sinfo.ang{background:rgba(255,102,0,.06);border:1px solid rgba(255,102,0,.2);}
+.sinfo.cop{background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);}
+.stit{font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.sinfo.ang .stit{color:var(--or);}.sinfo.cop .stit{color:var(--ac3);}
+.legwrap{background:var(--panel);border:1px solid var(--b1);border-radius:7px;padding:10px 14px;margin-bottom:10px;}
+.legtit{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--tx2);margin-bottom:7px;}
+.leggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.legi{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2);}
+.ebtn{padding:7px 14px;background:transparent;border:1px solid;border-radius:4px;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.ebtn.g{border-color:var(--ac3);color:var(--ac3);}.ebtn.g:hover{background:rgba(0,255,136,.1);}
+.ebtn.b{border-color:var(--ac);color:var(--ac);}.ebtn.b:hover{background:rgba(0,194,255,.1);}
+#cv{border-radius:8px;}
+.cam-btns{position:absolute;top:10px;left:10px;display:flex;gap:5px;z-index:10;}
+.cbtn{padding:5px 12px;background:rgba(0,0,0,.7);border:1px solid var(--b2);border-radius:4px;
+  color:var(--tx2);font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.cbtn:hover{border-color:var(--ac);color:var(--ac);}
+.c3info{position:absolute;bottom:10px;left:10px;font-size:11px;color:var(--tx3);background:rgba(0,0,0,.5);padding:4px 9px;border-radius:5px;}
+.c3leg{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:7px;font-size:11px;color:#fff;line-height:1.8;}
+.c3leg div{display:flex;align-items:center;gap:5px;}
+@media(max-width:750px){.sidebar{width:240px;}.sgrid{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:repeat(2,1fr);}.leggrid{grid-template-columns:repeat(2,1fr);}}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;}
+
+  /* ── OCULTAR ── */
+  header,footer,.sidebar,.tabs,.cam-btns,.bcalc,.breset,
+  #eco-stats,.fij-btns,.sgrid,#perfil-info,
+  button,.ebtn,.mhdr button,
+  .legwrap,.perf-det,#perf-detalle{display:none!important;}
+
+  /* ── LAYOUT ── */
+  @page{margin:12mm 14mm;}
+  body{margin:0;padding:0;background:#fff!important;color:#111!important;
+    font-family:Arial,sans-serif;font-size:9pt;}
+  .app,.main,.panel,.rpad{display:block!important;height:auto!important;
+    overflow:visible!important;background:#fff!important;padding:0!important;margin:0!important;}
+
+  /* ── HEADER ── */
+  #print-header{display:block!important;margin-bottom:12px;}
+
+  /* ── TABLA ── */
+  .mwrap{border:1px solid #c0d0e8!important;border-radius:4px!important;
+    margin-bottom:10px!important;page-break-inside:avoid!important;overflow:hidden!important;}
+  .mhdr{background:#0d1e3a!important;padding:7px 14px!important;border-bottom:none!important;}
+  .mhdr h3{color:#fff!important;font-size:9pt!important;letter-spacing:2px;}
+
+  table{border-collapse:collapse!important;width:100%!important;}
+  thead tr{background:#e8f0f8!important;}
+  thead th{background:#e8f0f8!important;color:#0d1e3a!important;font-size:8pt!important;
+    font-weight:700!important;letter-spacing:1px!important;
+    border-bottom:2px solid #1a5a9a!important;padding:6px 10px!important;}
+  tbody tr{background:#fff!important;border-bottom:1px solid #e4ecf4!important;}
+  tbody tr:nth-child(even){background:#f7fafd!important;}
+  td{color:#111!important;padding:6px 10px!important;font-size:9pt!important;background:transparent!important;}
+  td:first-child{color:#0d1e3a!important;font-weight:600!important;}
+
+  .dot{width:7px!important;height:7px!important;border-radius:50%!important;
+    display:inline-block!important;margin-right:5px!important;vertical-align:middle!important;}
+  .qty{border:1px solid #1a5a9a!important;color:#0d1e3a!important;
+    background:#e8f0f8!important;border-radius:3px!important;
+    font-size:9pt!important;padding:1px 7px!important;display:inline-block!important;}
+  .sap-fij,.sap-copy-btn{background:#e8f0f8!important;border:1px solid #1a5a9a!important;
+    color:#0d1e3a!important;font-size:9pt!important;font-weight:600!important;
+    padding:2px 7px!important;border-radius:3px!important;display:inline-block!important;}
+  .fij-btns{display:none!important;}
+  .td-fij{text-align:right!important;padding-right:10px!important;}
+
+  /* ── ESTRUCTURA ── */
+  .esttit{background:#fff4e6!important;color:#7a3a00!important;font-size:8pt!important;
+    border-bottom:2px solid #e0a050!important;padding:6px 14px!important;}
+
+  /* ── CREDITOS SUTILES ── */
+  footer{display:block!important;position:fixed!important;bottom:0;left:0;right:0;
+    text-align:center;font-size:7pt!important;color:#bbb!important;
+    padding:3px 0;border-top:1px solid #eee;}
+  /* Div de credito fijo al pie */
+  body > div[style*="position:fixed"][style*="bottom:0"]{
+    position:fixed!important;bottom:0;left:0;right:0;
+    background:#fff!important;border-top:1px solid #e8edf2!important;
+    height:auto!important;padding:3px 0!important;
+  }
+  body > div[style*="position:fixed"][style*="bottom:0"] span{
+    color:#bbb!important;opacity:1!important;font-size:7pt!important;
+  }
+
+  /* ── 1 SOLA HOJA ── */
+  .mwrap{page-break-inside:avoid!important;}
+}
+#print-header{display:none;}
+#btn-ficha:hover{background:rgba(0,194,255,.3)!important;}
+.sap-copy-btn:hover{background:rgba(0,194,255,.18)!important;border-color:var(--ac)!important;}
+.sap-fij{font-family:monospace;font-size:13px;font-weight:600;color:var(--ac);letter-spacing:1px;cursor:pointer;padding:5px 12px;border-radius:4px;background:rgba(0,194,255,.1);border:1px solid rgba(0,194,255,.3);display:inline-block;transition:all .2s;}
+.fij-btns{display:flex;gap:3px;justify-content:flex-end;margin-bottom:3px;}
+.fij-toggle{font-family:Rajdhani,sans-serif;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:3px;cursor:pointer;border:1px solid;transition:all .15s;}
+.fij-on{background:rgba(0,194,255,.25);color:#fff;border-color:var(--ac);}
+.fij-off{background:transparent;color:var(--tx2);border-color:var(--b2);}
+.fij-toggle:hover{background:rgba(0,194,255,.15)!important;color:var(--ac)!important;border-color:var(--ac)!important;}
+.td-fij{text-align:right;padding-right:12px;white-space:nowrap;}
+.fml{color:var(--tx3);font-size:10px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">☀</div>
+  <div><div class="htitle">Cubicador <span>Solar</span> FV</div>
+  <div class="hsub">Cubicador fotovoltaico · Selector de paneles</div></div>
+  <div class="badge">v3.1</div>
+</header>
+<div class="app">
+<div class="sidebar">
+  <!-- SELECTOR DE PANEL -->
+  <div class="fs">
+    <div class="st">Seleccionar panel</div>
+    <div class="fg1">
+      <div class="fl">
+        <label>Panel solar</label>
+        <select id="panel_sel" onchange="cambiarPanel(this.value);recalcSiHayDatos();" style="font-size:13px;padding:6px 8px;">
+          <option value="jinko">JinkoSolar Tiger Neo 585W · 72HL4-BDV</option>
+          <option value="jinko625">JinkoSolar Tiger Neo 625W · 66HL4M-BDV</option>
+          <option value="jinko720">JinkoSolar Tiger Neo 720W · 66HL5-BDV ⚡</option>
+          <option value="longi">LONGi Hi-MO 7 585W · LR5-72HGD-585M</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- FICHA DINAMICA -->
+  <div class="ficha" id="ficha-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:4px">
+      <div class="st" style="margin-bottom:0;border:none;padding:0">Panel cargado</div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <a id="btn-ficha" href="#" target="_blank"
+          style="font-size:10px;padding:5px 10px;background:rgba(0,194,255,.15);border:1px solid var(--ac);
+          color:var(--ac);border-radius:4px;text-decoration:none;font-family:Rajdhani,sans-serif;
+          letter-spacing:1px;text-transform:uppercase;white-space:nowrap">
+          ↗ Ficha
+        </a>
+        <a id="btn-sec" href="https://drive.google.com/file/d/1ax69ZG2GG--rSz6Em67E99HoaWFMx4NG/view" target="_blank"
+          style="font-size:10px;padding:5px 10px;background:rgba(255,102,0,.15);border:1px solid var(--or);
+          color:var(--or);border-radius:4px;text-decoration:none;font-family:Rajdhani,sans-serif;
+          letter-spacing:1px;text-transform:uppercase;white-space:nowrap">
+          ↗ SEC
+        </a>
+      </div>
+    </div>
+    <div class="fgrid" id="fgrid-panel"></div>
+    <div id="panel-advertencia" style="display:none;margin-top:6px;padding:5px 8px;background:rgba(255,184,0,.1);border:1px solid rgba(255,184,0,.4);border-radius:5px;font-size:10px;color:var(--gold);font-weight:600;"></div>
+    <div id="sec-info" style="display:none;margin-top:6px;padding:5px 8px;background:rgba(0,194,255,.06);border:1px solid rgba(0,194,255,.2);border-radius:5px;font-size:10px;color:var(--ac3);"></div>
+    <div style="margin-top:6px;padding:6px 8px;background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.2);border-radius:5px;font-size:10px;">
+      <span style="color:var(--tx3)">Grosor del panel: </span>
+      <span id="grosor-display" style="color:var(--gold);font-weight:600">30 mm</span>
+      <span style="color:var(--tx3);margin-left:8px">→ Fijaciones: </span>
+      <span id="fijacion-display" style="color:var(--ac3);font-weight:600">30 mm</span>
+    </div>
+  </div>
+  <input type="hidden" id="pw" value="1134">
+  <input type="hidden" id="pl" value="2278">
+  <!-- CONFIGURACION UNIFICADA -->
+  <div style="background:var(--bg3);border:1px solid var(--b1);border-radius:10px;padding:14px;margin-bottom:14px;">
+    <div class="st" style="margin-bottom:12px">Configuracion</div>
+    <div class="fl" style="margin-bottom:10px;">
+      <label>Nombre del proyecto</label>
+      <input type="text" id="nombre-planta" placeholder="Ej: Casa Garcia · Providencia"
+        style="font-size:13px;padding:7px 10px;border-radius:6px;">
+    </div>
+    <div class="fl" style="margin-bottom:10px;">
+      <label>Cliente</label>
+      <input type="text" id="nombre-cliente" placeholder="Nombre del cliente" style="font-size:13px;padding:7px 10px;border-radius:6px;">
+    </div>
+
+    <!-- Fila 1: paneles x filas = total -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:10px;">
+      <div class="fl" id="np-wrap"><label>Paneles/fila</label>
+        <input type="number" id="np" value="5" min="1" max="20" onchange="updFilas();recalcSiHayDatos();updTotal()"
+          style="text-align:center;font-family:Rajdhani,sans-serif;font-size:16px;font-weight:600;"></div>
+      <div style="color:var(--tx3);font-size:14px;font-weight:400;padding-top:20px;text-align:center;opacity:.6">×</div>
+      <div class="fl"><label>N° filas</label>
+        <input type="number" id="nr" value="2" min="1" max="4" onchange="updFilas();recalcSiHayDatos();updTotal()"
+          style="text-align:center;font-family:Rajdhani,sans-serif;font-size:16px;font-weight:600;"></div>
+    </div>
+
+    <!-- Toggle filas personalizadas -->
+    <div style="margin-bottom:10px;padding:8px 10px;background:rgba(0,194,255,.04);border:1px solid var(--b1);border-radius:7px;">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <div id="toggle-custom" onclick="toggleModoCustom()"
+          style="width:36px;height:20px;background:var(--b2);border-radius:10px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0;border:1px solid var(--b2);">
+          <div id="toggle-knob" style="width:16px;height:16px;background:var(--tx3);border-radius:50%;position:absolute;top:1px;left:1px;transition:all .25s;"></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--tx);font-weight:600;letter-spacing:1px;text-transform:uppercase;">Filas con distinto N° de paneles</div>
+          <div style="font-size:9px;color:var(--tx2);margin-top:1px;">Para techos o plantas irregulares</div>
+        </div>
+      </label>
+    </div>
+    <!-- Paneles por fila personalizados -->
+    <div id="filas-custom" style="margin-bottom:10px;display:none;background:rgba(0,194,255,.04);border:1px solid var(--b1);border-radius:7px;padding:10px;">
+      <div style="font-size:9px;color:var(--ac);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:600;">▸ Paneles por fila</div>
+      <div id="filas-inputs" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Total paneles -->
+    <div style="background:rgba(0,194,255,.06);border:1px solid rgba(0,194,255,.25);border-radius:8px;
+      padding:10px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:9px;color:var(--tx2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px;">Total paneles</div>
+      <div style="font-family:Rajdhani,sans-serif;font-size:26px;font-weight:700;color:var(--ac);line-height:1;">
+        <span id="total_pan_disp">10</span></div>
+      <input type="hidden" id="total_pan" value="10">
+    </div>
+
+
+
+    <!-- Fila 2: inclinacion + perfil lado a lado -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div class="fl"><label>Inclinacion</label>
+        <select id="tilt" onchange="recalcSiHayDatos()"
+          style="font-family:Rajdhani,sans-serif;font-size:16px;font-weight:700;text-align:center;letter-spacing:2px;">
+          <option value="30" selected>30°</option>
+          <option value="60">60°</option>
+        </select>
+        <div style="margin-top:4px;font-size:9px;color:var(--or);">Base: <b id="base-label">15°-30°</b></div>
+      </div>
+      <div class="fl"><label>Perfil riel</label>
+        <select id="perf" onchange="recalcSiHayDatos()"
+          style="font-family:Rajdhani,sans-serif;font-size:13px;">
+          <option value="3405">3.405 mm</option>
+          <option value="4200" selected>4.200 mm</option>
+          <option value="5000">5.000 mm</option>
+        </select>
+      </div>
+    </div>
+    <!-- Indicador perfiles - ancho completo fuera del grid -->
+    <div id="perfil-info" style="display:none;"></div>
+
+    <!-- Tipo de estructura: toggle pill con mini SVG -->
+
+    <div style="margin-bottom:2px;">
+      <div style="font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">Tipo de estructura</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+
+        <!-- TECHO PLANO -->
+        <div id="oang" onclick="setSt('ang')" style="cursor:pointer;border-radius:8px;
+          border:2px solid rgba(0,194,255,.5);background:rgba(0,194,255,.06);
+          transition:all .2s;padding:11px 12px;">
+          <div id="lbl-ang" style="font-family:Rajdhani,sans-serif;font-size:12px;
+            letter-spacing:1.5px;text-transform:uppercase;color:var(--ac);
+            font-weight:600;margin-bottom:4px;">Techo plano</div>
+          <div style="font-size:10px;color:var(--tx3);margin-top:4px;letter-spacing:1px;">Estructura con ángulo</div>
+        </div>
+
+        <!-- TECHO INCLINADO -->
+        <div id="ocop" onclick="setSt('cop')" style="cursor:pointer;border-radius:8px;
+          border:2px solid var(--b1);background:transparent;
+          transition:all .2s;padding:11px 12px;">
+          <div id="lbl-cop" style="font-family:Rajdhani,sans-serif;font-size:12px;
+            letter-spacing:1.5px;text-transform:uppercase;color:var(--tx2);
+            font-weight:600;margin-bottom:4px;">Techo inclinado</div>
+          <div style="font-size:10px;color:var(--tx3);margin-top:4px;letter-spacing:1px;">Estructura coplanar</div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- Campos ocultos -->
+    <input type="hidden" id="gap"  value="50">
+    <input type="hidden" id="sob"  value="50">
+    <input type="hidden" id="rgap" value="750">
+    <input type="hidden" id="wp"   value="585">
+    <input type="hidden" id="st"   value="ang">
+    <input type="hidden" id="cjump" value="1">
+    <input type="hidden" id="cpt"  value="1">
+    <input type="hidden" id="ccpt" value="1">
+    <input type="hidden" id="var-fij" value="30-A2">
+    <input type="hidden" id="var-cpt" value="A2">
+    <div id="base-info" style="display:none"></div>
+  </div>
+
+</div>
+<div class="main">
+  <div class="tabs" id="tabs" style="display:none">
+    <div class="tab on" id="tmat" onclick="sw('mat')">Materiales</div>
+    
+  </div>
+  <div class="panel on" id="pmat">
+    <div class="empty" id="emp"><div class="eico">☀</div>
+      <p style="font-size:12px;letter-spacing:1px">Configura y presiona calcular</p>
+      <p style="font-size:10px;opacity:.5">Los resultados apareceran aqui</p>
+    </div>
+    <div id="res" style="display:none" class="rpad">
+      <!-- Header solo visible en PDF/impresion -->
+      <div id="print-header" style="display:none;margin-bottom:14px;">
+        <!-- Franja superior: logo + título + fecha -->
+        <div style="display:flex;justify-content:space-between;align-items:center;
+          background:#0d1e3a;border-radius:6px 6px 0 0;padding:10px 16px;gap:16px;">
+          <!-- Logo con fondo blanco recortado -->
+          <div style="background:#fff;border-radius:4px;padding:4px 8px;display:inline-flex;align-items:center;flex-shrink:0;">
+            <img src="data:image/png;base64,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"
+              style="height:32px;width:auto;object-fit:contain;display:block;">
+          </div>
+          <!-- Título centrado -->
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:11px;color:#c0d4ee;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;">Cubicador Solar FV · Dartel S.A.</div>
+          </div>
+          <!-- Fecha alineada a la derecha -->
+          <div style="text-align:right;flex-shrink:0;">
+            <div id="ph-fecha" style="font-size:9px;color:#7a9abf;letter-spacing:0.5px;"></div>
+          </div>
+        </div>
+        <!-- Franja inferior blanca: datos del proyecto -->
+        <div style="background:#fff;border:1px solid #d0dcea;border-top:none;border-radius:0 0 6px 6px;
+          padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+          <div style="flex:1;">
+            <div id="ph-cliente" style="font-size:8px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:2px;"></div>
+            <div id="ph-nombre" style="font-size:15px;font-weight:700;color:#0d1e3a;margin-bottom:4px;line-height:1.2;"></div>
+            <div id="ph-panel" style="font-size:9.5px;color:#445;margin-bottom:2px;"></div>
+            <div id="ph-config" style="font-size:9.5px;color:#667;"></div>
+          </div>
+          <!-- Cuadro potencia/paneles -->
+          <div style="flex-shrink:0;background:#f4f7fb;border:1px solid #c8d8ea;border-radius:5px;
+            padding:8px 16px;text-align:center;min-width:90px;">
+            <div style="font-size:7.5px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Potencia</div>
+            <div id="ph-kwp" style="font-size:20px;font-weight:700;color:#1a5a9a;line-height:1.1;"></div>
+            <div style="font-size:8px;color:#7a8fa8;margin-bottom:6px;">kWp</div>
+            <div style="font-size:7.5px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Paneles</div>
+            <div id="ph-tot" style="font-size:16px;font-weight:700;color:#0d1e3a;line-height:1.1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sgrid" id="sg"></div>
+
+      <!-- STATS HUELLA CARBONO -->
+      <div id="eco-stats" style="display:none;margin-bottom:14px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+
+          <div style="background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,255,136,.03));
+            border:1px solid rgba(0,255,136,.25);border-radius:10px;padding:16px 14px;
+            text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;
+              background:linear-gradient(90deg,transparent,var(--ac3),transparent)"></div>
+            <div style="font-size:28px;margin-bottom:6px;filter:drop-shadow(0 0 8px rgba(0,255,136,.4))">🌱</div>
+            <div id="eco-kwh" style="font-family:Rajdhani,sans-serif;font-size:28px;font-weight:700;
+              color:var(--ac3);line-height:1;margin-bottom:4px">-</div>
+            <div style="font-size:10px;color:var(--ac3);opacity:.7;text-transform:uppercase;
+              letter-spacing:1.5px;margin-bottom:2px">kWh / año</div>
+            <div style="font-size:9px;color:var(--tx3)">Generacion anual estimada</div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,255,136,.03));
+            border:1px solid rgba(0,255,136,.25);border-radius:10px;padding:16px 14px;
+            text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;
+              background:linear-gradient(90deg,transparent,var(--ac3),transparent)"></div>
+            <div style="font-size:28px;margin-bottom:6px;filter:drop-shadow(0 0 8px rgba(0,255,136,.4))">💨</div>
+            <div id="eco-co2" style="font-family:Rajdhani,sans-serif;font-size:28px;font-weight:700;
+              color:var(--ac3);line-height:1;margin-bottom:4px">-</div>
+            <div style="font-size:10px;color:var(--ac3);opacity:.7;text-transform:uppercase;
+              letter-spacing:1.5px;margin-bottom:2px">ton CO₂ / año</div>
+            <div style="font-size:9px;color:var(--tx3)">Evitadas · Factor Chile 0.404 kg/kWh</div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,255,136,.03));
+            border:1px solid rgba(0,255,136,.25);border-radius:10px;padding:16px 14px;
+            text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;
+              background:linear-gradient(90deg,transparent,var(--ac3),transparent)"></div>
+            <div style="font-size:28px;margin-bottom:6px;filter:drop-shadow(0 0 8px rgba(0,255,136,.4))">🌳</div>
+            <div id="eco-arb" style="font-family:Rajdhani,sans-serif;font-size:28px;font-weight:700;
+              color:var(--ac3);line-height:1;margin-bottom:4px">-</div>
+            <div style="font-size:10px;color:var(--ac3);opacity:.7;text-transform:uppercase;
+              letter-spacing:1.5px;margin-bottom:2px">Árboles equiv.</div>
+            <div style="font-size:9px;color:var(--tx3)">21 kg CO₂ absorbido / árbol / año</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="mwrap">
+        <div class="mhdr" style="flex-wrap:wrap;gap:6px;">
+          <h3>Lista de materiales</h3>
+          <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;">
+            <button onclick="exportarPDF()" style="padding:5px 12px;background:rgba(93,187,138,.12);
+              border:1px solid rgba(93,187,138,.4);border-radius:5px;color:var(--ac3);
+              font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;
+              text-transform:uppercase;transition:all .2s;"
+              onmouseover="this.style.background='rgba(93,187,138,.22)'"
+              onmouseout="this.style.background='rgba(93,187,138,.12)'">
+              &#8659; Guardar PDF
+            </button>
+
+
+          </div>
+        </div>
+        <table><thead><tr><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
+        <tbody id="mb"></tbody></table>
+      </div>
+      <!-- DETALLE OPTIMIZACION PERFILES -->
+      <div id="perf-detalle" class="legwrap" style="display:none;margin-bottom:10px"></div>
+
+      <div id="stsec" class="sinfo ang"><div class="stit" id="sttit"></div>
+        <table><thead><tr><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
+        <tbody id="stb"></tbody></table>
+      </div>
+
+      <!-- DETALLE CORTE PERFILES -->
+      <div id="perf-detalle" class="legwrap" style="display:none;margin-bottom:10px"></div>
+
+          </div>
+  </div>
+  
+
+
+
+
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// BASE DE DATOS DE PANELES
+// ══════════════════════════════════════════
+// ══════════════════════════════════════════
+// CODIGOS SAP DARTEL
+// ══════════════════════════════════════════
+var SAP = {
+  riel: {
+    3405: '209106128',
+    4200: '209104128',
+    5000: '209102128'
+  },
+  conector_riel: '209108128',
+  mid: {
+    '30-A2':   {cod:'209110128', label:'30mm Normal'},
+    '30-A4':   {cod:'209112128', label:'30mm Costera'},
+    '35-A2':   {cod:'209114128', label:'35mm Normal'},
+    '35-A4':   {cod:'209116128', label:'35mm Costera'}
+  },
+  end: {
+    '30-A2':   {cod:'209122128', label:'30mm Normal'},
+    '30-A4':   {cod:'209124128', label:'30mm Costera'},
+    '35-A2':   {cod:'209126128', label:'35mm Normal'},
+    '35-A4':   {cod:'209128128', label:'35mm Costera'}
+  },
+  pletina_pt:    '209134128',
+  cpt: {
+    'A2':  {cod:'209136128', label:'Normal'},
+    'A4':  {cod:'209138128', label:'Costera'}
+  },
+  jumper:        '209140128',
+  anclaje_l:     '209148128',
+  base_trasera: {
+    '30': {cod:'209150128', label:'Soporte 30 grados'},
+    '15-30': {cod:'209152128', label:'15 a 30 grados'},
+    '30-60': {cod:'209172128', label:'30 a 60 grados'}
+  },
+  base_delantera: '209154128'
+};
+
+// Variantes seleccionadas por el vendedor
+var VARS = {
+  fijacion: '30-A2',
+  cpt_zona: 'A2'
+};
+
+// TARIFAS ELECTRICAS POR REGION Chile 2025 ($/kWh con IVA, BT1 referencial)
+var TARIFAS = {
+  arica:        195,
+  tarapaca:     198,
+  antofagasta:  210,
+  atacama:      215,
+  coquimbo:     210,
+  valparaiso:   205,
+  metropolitana:220,
+  ohiggins:     212,
+  maule:        208,
+  nuble:        210,
+  biobio:       215,
+  araucania:    218,
+  losrios:      222,
+  loslagos:     225,
+  aysen:        230,
+  magallanes:   235
+};
+
+function calcAhorro(){
+  var region = document.getElementById('region-sel').value;
+  var consumo = +document.getElementById('consumo-kwh').value||0;
+  var res = document.getElementById('ahorro-resultado');
+  if(!res) return;
+  if(!region || !consumo || !G.TOT){
+    res.innerHTML='<div style="font-size:11px;color:var(--tx3);text-align:center">Selecciona region e ingresa tu consumo mensual</div>';
+    return;
+  }
+  var tarifa = TARIFAS[region] || 220;
+  var kwhMes = G.kwhAnio / 12;
+  // Ahorro real = min(generacion, consumo) * tarifa
+  var ahorroKwh = Math.min(kwhMes, consumo);
+  var ahorroMes = Math.round(ahorroKwh * tarifa);
+  var ahorroAnio = ahorroMes * 12;
+  var pctAhorro = Math.round((ahorroKwh/consumo)*100);
+  var cuentaActual = Math.round(consumo * tarifa);
+  var cuentaNueva = Math.round((consumo - ahorroKwh) * tarifa);
+
+  var html2 = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">';
+  html2 += aCard('$'+ahorroMes.toLocaleString('es-CL'),'CLP/mes','Ahorro mensual','#ffb800');
+  html2 += aCard('$'+ahorroAnio.toLocaleString('es-CL'),'CLP/ano','Ahorro anual estimado','#ffb800');
+  html2 += aCard(pctAhorro+'%','de tu cuenta','% de reduccion','#00ff88');
+  html2 += '</div>';
+  html2 += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  html2 += aCard2('Cuenta actual aprox.','$'+cuentaActual.toLocaleString('es-CL')+'/mes','#dd2200');
+  html2 += aCard2('Cuenta con solar aprox.','$'+cuentaNueva.toLocaleString('es-CL')+'/mes','#00ff88');
+  html2 += '</div>';
+  html2 += '<div style="margin-top:8px;font-size:9px;color:var(--tx3);border-top:1px solid var(--b1);padding-top:6px;">';
+  html2 += 'Tarifa referencial '+tarifa+' \$/kWh (BT1 con IVA, 2025) · Generacion estimada '+Math.round(kwhMes)+' kWh/mes · Valores referenciales, verificar con distribuidora local</div>';
+  res.innerHTML = html2;
+
+  // Actualizar resumen ejecutivo con payback
+  updResumen(ahorroAnio, G.KWP);
+}
+
+function updResumen(ahorroAnio, kwp){
+  var exec = document.getElementById('resumen-exec');
+  var cont = document.getElementById('resumen-content');
+  if(!exec || !cont || !G.TOT) return;
+
+  // Costo referencial instalacion: ~$450.000/kWp en Chile 2025
+  var costoRef = Math.round((kwp||G.kwhAnio/1460) * 450000);
+  var payback = ahorroAnio > 0 ? (costoRef/ahorroAnio).toFixed(1) : null;
+
+  var cliente = document.getElementById('cliente') ? document.getElementById('cliente').value : '';
+  var proyecto = document.getElementById('proyecto') ? document.getElementById('proyecto').value : '';
+
+  var lines = '';
+  if(cliente) lines += '<div style="font-size:12px;color:var(--tx2);margin-bottom:6px">Cliente: <b style="color:var(--tx)">'+cliente+'</b></div>';
+  if(proyecto) lines += '<div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Proyecto: <b style="color:var(--tx)">'+proyecto+'</b></div>';
+
+  lines += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">';
+  lines += execStat('&#9728; Potencia instalada', G.kwhAnio ? (G.kwhAnio/1460*1000).toFixed(0)+' Wp' : '-', 'var(--ac)');
+  lines += execStat('&#9889; Generacion anual', G.kwhAnio ? G.kwhAnio.toLocaleString()+' kWh' : '-', 'var(--ac3)');
+  lines += execStat('&#127807; CO₂ evitado/año', G.kwhAnio ? (G.kwhAnio*0.000404).toFixed(2)+' ton' : '-', 'var(--ac3)');
+  lines += execStat('&#127795; Arboles equiv.', G.kwhAnio ? Math.round(G.kwhAnio*0.404/21)+' arboles' : '-', 'var(--ac3)');
+  if(ahorroAnio > 0){
+    lines += execStat('&#128176; Ahorro anual', '$'+ahorroAnio.toLocaleString('es-CL'), 'var(--gold)');
+    lines += execStat('&#128200; Payback estimado', payback ? payback+' años' : '-', 'var(--gold)');
+  }
+  lines += '</div>';
+
+  if(payback){
+    var pb = parseFloat(payback);
+    var barColor = pb < 6 ? 'var(--ac3)' : pb < 10 ? 'var(--gold)' : 'var(--or)';
+    var pct = Math.min(100, Math.round((pb/15)*100));
+    lines += '<div style="margin-bottom:6px">';
+    lines += '<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tx2);margin-bottom:4px">';
+    lines += '<span>Retorno de inversion</span><span style="color:'+barColor+'">'+payback+' años</span></div>';
+    lines += '<div style="background:var(--bg3);border-radius:20px;height:6px;overflow:hidden">';
+    lines += '<div style="width:'+pct+'%;height:100%;background:'+barColor+';border-radius:20px;transition:width .5s"></div></div>';
+    lines += '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--tx3);margin-top:3px"><span>0</span><span>7 años</span><span>15</span></div>';
+    lines += '</div>';
+  }
+
+  cont.innerHTML = lines;
+  exec.style.display = 'block';
+}
+
+function execStat(label, val, color){
+  return '<div style="background:rgba(0,0,0,.2);border-radius:6px;padding:8px 10px">'+
+    '<div style="font-size:10px;color:var(--tx3);margin-bottom:2px">'+label+'</div>'+
+    '<div style="font-family:Rajdhani,sans-serif;font-size:16px;font-weight:700;color:'+color+'">'+val+'</div></div>';
+}
+
+function aCard(val, unit, label, color){
+  return '<div style="background:rgba(255,184,0,.06);border:1px solid rgba(255,184,0,.2);border-radius:7px;padding:10px;text-align:center">'+
+    '<div style="font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700;color:'+color+'">'+val+'</div>'+
+    '<div style="font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px">'+unit+'</div>'+
+    '<div style="font-size:10px;color:var(--tx2);margin-top:2px">'+label+'</div></div>';
+}
+
+function aCard2(label, val, color){
+  return '<div style="background:var(--bg3);border:1px solid var(--b1);border-radius:7px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="font-size:10px;color:var(--tx2)">'+label+'</div>'+
+    '<div style="font-family:Rajdhani,sans-serif;font-size:15px;font-weight:700;color:'+color+'">'+val+'</div></div>';
+}
+
+var PANELS = {
+  jinko: {
+    marca:'JinkoSolar', serie:'Tiger Neo', modelo:'72HL4-BDV',
+    potencia:'575-600 Wp', tecnologia:'N-type TOPCon', tipo:'Bifacial DualGlass',
+    ancho:1134, largo:2278, grosor:30, peso:'31.0 kg',
+    gtia_prod:'12 anos', gtia_rend:'30 anos', efic:'23.23%', degr:'0.40%/ano',
+    wp:585,
+    ficha:'https://drive.google.com/file/d/1frbL14Od2azx5h6OnMFO7dc4Bo7NF-Ab/view',
+    sec:'https://drive.google.com/file/d/1ax69ZG2GG--rSz6Em67E99HoaWFMx4NG/view',
+    sap:'2089261128',
+    sec_res:'RE N°29909 · 08 ene 2025 · Vigencia 5 años',
+    color:'#00c2ff'
+  },
+  jinko625: {
+    marca:'JinkoSolar', serie:'Tiger Neo', modelo:'JKM625N-66HL4M-BDV',
+    potencia:'605-630 Wp', tecnologia:'N-type TOPCon', tipo:'Bifacial DualGlass',
+    ancho:1134, largo:2382, grosor:30, peso:'32.4 kg',
+    gtia_prod:'12 anos', gtia_rend:'30 anos', efic:'23.14%', degr:'0.40%/ano',
+    wp:625,
+    sap:'2089263128',
+    ficha:'https://drive.google.com/file/d/1_8oIpI2LQhEQTWUkNbWbb7bUKEaxRH8q/view',
+    sec:'https://drive.google.com/file/d/11SQ65MFfAf0cbTYvZa7dqnFki-wluOJe/view',
+    sec_res:'RE N°27937 · 10 oct 2024 · Vigencia 5 años',
+    color:'#00a8dd',
+    advertencia:''
+  },
+  jinko720: {
+    marca:'JinkoSolar', serie:'Tiger Neo', modelo:'JKM720N-66HL5-BDV',
+    potencia:'710-735 Wp', tecnologia:'N-type TOPCon', tipo:'Bifacial DualGlass',
+    ancho:1303, largo:2384, grosor:33, peso:'37.5 kg',
+    gtia_prod:'12 anos', gtia_rend:'30 anos', efic:'23.66%', degr:'0.40%/ano',
+    wp:720,
+    sap:'2089265128',
+    ficha:'https://drive.google.com/file/d/13L-wEPzo0Nwwr076WCEKiAFjUbBNZJD_/view',
+    sec:'', sec_res:'',
+    color:'#0077bb',
+    advertencia:'&#9888; Panel de alta potencia (720W) — Verificar que el inversor soporte Isc 18.88A y 1500V. Se recomienda utilizar con inversores trifásicos.'
+  },
+  longi: {
+    marca:'LONGi', serie:'Hi-MO 7', modelo:'LR5-72HGD-585M',
+    potencia:'560-590 Wp', tecnologia:'HPDC Bifacial', tipo:'Doble vidrio templado',
+    ancho:1134, largo:2278, grosor:30, peso:'31.8 kg',
+    gtia_prod:'12 anos', gtia_rend:'30 anos', efic:'22.8%', degr:'0.40%/ano',
+    wp:580,
+    ficha:'https://drive.google.com/file/d/1jqTQ8yDM-IB0Bem6Zs9jcwSATlwJnzvd/view',
+    sec:'https://drive.google.com/file/d/1CQTTqSlkMZlNrs2bLN2x7mRG9tm8kRAJ/view',
+    sap:'2089246128',
+    sec_res:'RE N°18512 · 28 jul 2023 · Vigencia 6 años',
+    color:'#ff3322'
+  }
+};
+
+var PANEL_ACTIVO = 'jinko';
+
+function cambiarPanel(key){
+  PANEL_ACTIVO = key;
+  var p = PANELS[key];
+  // Actualizar medidas en formulario
+  document.getElementById('pw').value = p.ancho;
+  document.getElementById('pl').value = p.largo;
+  document.getElementById('wp').value = p.wp;
+  // Actualizar ficha
+  actualizarFicha(p);
+}
+
+function actualizarFicha(p){
+  var g = document.getElementById('fgrid-panel');
+  g.innerHTML =
+    '<div><span class="k">Marca</span><span class="va" style="color:'+p.color+'">'+p.marca+'</span></div>'+
+    '<div><span class="k">Serie</span><span class="v">'+p.serie+'</span></div>'+
+    '<div><span class="k">Modelo</span><span class="v" style="font-size:9px">'+p.modelo+'</span></div>'+
+    '<div><span class="k">Potencia</span><span class="vg">'+p.potencia+'</span></div>'+
+    '<div><span class="k">Tecnologia</span><span class="v">'+p.tecnologia+'</span></div>'+
+    '<div><span class="k">Tipo</span><span class="v">'+p.tipo+'</span></div>'+
+    '<div><span class="k">Dim.</span><span class="v">'+p.largo+'x'+p.ancho+'x'+p.grosor+'mm</span></div>'+
+    '<div><span class="k">Peso</span><span class="v">'+p.peso+'</span></div>'+
+    '<div><span class="k">Gtia prod.</span><span style="color:var(--gold)">'+p.gtia_prod+'</span></div>'+
+    '<div><span class="k">Gtia rend.</span><span style="color:var(--gold)">'+p.gtia_rend+'</span></div>'+
+    '<div><span class="k">Efic. STC</span><span class="v">'+p.efic+'</span></div>'+
+    '<div><span class="k">Degr.</span><span class="vg">'+p.degr+'</span></div>';
+  // Grosor y fijaciones
+  document.getElementById('grosor-display').textContent = p.grosor+' mm';
+  // Fijacion: 30mm si grosor <=30, 35mm si grosor >30
+  var fijMM = p.grosor <= 30 ? '30' : '35';
+  document.getElementById('fijacion-display').textContent = fijMM+' mm';
+  // Actualizar selector de variante segun grosor del panel
+  // Mantener zona actual, solo cambiar grosor
+  var zonaActual = VARS.fijacion.split('-')[1] || 'A2';
+  VARS.fijacion = fijMM+'-'+zonaActual;
+
+  document.getElementById('fijacion-display').textContent = p.grosor+' mm';
+  // Boton ficha tecnica
+  document.getElementById('btn-ficha').href = p.ficha;
+  // Boton SEC
+  var btnSec = document.getElementById('btn-sec');
+  if(btnSec) btnSec.href = p.sec || '#';
+  // SEC info
+  var secInfo = document.getElementById('sec-info');
+  if(secInfo){
+    if(p.sec_res){ secInfo.innerHTML='&#10003; Cert. SEC: <b>'+p.sec_res+'</b>'; secInfo.style.display='block'; }
+    else { secInfo.style.display='none'; }
+  }
+  // Advertencia trifasico
+  var advDiv = document.getElementById('panel-advertencia');
+  if(advDiv){
+    if(p.advertencia){ advDiv.innerHTML=p.advertencia; advDiv.style.display='block'; }
+    else { advDiv.style.display='none'; }
+  }
+}
+
+// ══════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════
+var ST='ang';
+var G = {}; // datos calculados globales
+
+var C={pan:'#4488cc',rl:'#99bbdd',en:'#cc3300',mi:'#ff7700',co:'#8833cc',
+       pt:'#22aa44',jp:'#ffcc00',bd:'#445566',bt:'#cc6600',copl:'#1188aa',cpt:'#00ffcc'};
+
+// ══════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════
+function setSt(t){
+  ST=t;
+  var stEl = document.getElementById('st'); if(stEl) stEl.value=t;
+  var oang=document.getElementById('oang'), ocop=document.getElementById('ocop');
+  var lAng=document.getElementById('lbl-ang'), lCop=document.getElementById('lbl-cop');
+  if(oang){ oang.style.border='2px solid '+(t=='ang'?'rgba(0,194,255,.5)':'var(--b1)');
+            oang.style.background=t=='ang'?'rgba(0,194,255,.06)':'transparent'; }
+  if(ocop){ ocop.style.border='2px solid '+(t=='cop'?'rgba(0,194,255,.5)':'var(--b1)');
+            ocop.style.background=t=='cop'?'rgba(0,194,255,.06)':'transparent'; }
+  if(lAng) lAng.style.color=t=='ang'?'var(--ac)':'var(--tx2)';
+  if(lCop) lCop.style.color=t=='cop'?'var(--ac)':'var(--tx2)';
+  recalcSiHayDatos();
+}
+
+function sw(tab){
+  document.getElementById('tmat').className='tab'+(tab=='mat'?' on':'');
+  document.getElementById('pmat').className='panel'+(tab=='mat'?' on':'');
+}
+
+function sc(t,v,u,l){return'<div class="sc '+t+'"><div class="sv">'+v+'</div><div class="su">'+u+'</div><div class="sl">'+l+'</div></div>';}
+function dc(l,v,u,n){return'<div class="dc"><div class="dl">'+l+'</div><div class="dv">'+v+' <span class="du">'+u+'</span></div><div class="dn">'+n+'</div></div>';}
+function tr(c,n,d,f,q,t,sap){
+  var sapCol = '';
+  if(sap){
+    sapCol = '<td style="text-align:right;padding-right:16px;white-space:nowrap">' +
+      '<span class="sap-copy-btn" data-sap="' + sap + '" ' +
+      'style="font-family:monospace;font-size:13px;color:var(--ac);letter-spacing:1px;' +
+      'cursor:pointer;padding:5px 12px;border-radius:4px;background:rgba(0,194,255,.1);' +
+      'border:1px solid rgba(0,194,255,.3);display:inline-block;transition:all .2s;font-weight:600;" ' +
+      'title="Copiar SKU">' + sap + '</span></td>';
+  } else {
+    sapCol = '<td style="text-align:center"><span style="font-size:10px;color:var(--tx3)">-</span></td>';
+  }
+  return '<tr>' +
+    '<td><span class="dot" style="background:' + c + '"></span>' + n + '</td>' +
+    '<td>' + d + '</td>' +
+    '<td style="color:var(--tx3);font-size:10px">' + f + '</td>' +
+    '<td style="text-align:center"><span class="qty ' + t + '">' + q + '</span></td>' +
+    sapCol + '</tr>';
+}
+
+
+
+// ══════════════════════════════════════════
+// CALCULAR
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+// MOTOR DE CALCULO DE PERFILES - CORTE OPTIMIZADO
+// Cada sobrante de una hilera alimenta la siguiente
+// ══════════════════════════════════════════
+function calcPerfiles(RIEL, PERFIL, HILERAS) {
+  var perfiles = 0;       // perfiles completos usados
+  var conectores = 0;     // conectores de riel (coplas)
+  var sobrante = 0;       // sobrante disponible del ultimo corte
+  var detalle = [];       // detalle por hilera para mostrar
+
+  for (var h = 0; h < HILERAS; h++) {
+    var porCubrir = RIEL;
+    var hileraNombre = 'Hilera ' + (h + 1);
+    var pasos = [];
+
+    // Usar sobrante de hilera anterior si hay
+    if (sobrante > 0.001) {
+      if (sobrante >= porCubrir) {
+        // El sobrante cubre toda la hilera
+        pasos.push('Sobrante anterior: ' + (sobrante*1000).toFixed(0) + 'mm cubre ' + (porCubrir*1000).toFixed(0) + 'mm');
+        sobrante = sobrante - porCubrir;
+        porCubrir = 0;
+      } else {
+        // El sobrante cubre parcialmente
+        pasos.push('Sobrante anterior: ' + (sobrante*1000).toFixed(0) + 'mm parcial');
+        porCubrir = porCubrir - sobrante;
+        sobrante = 0;
+        // Necesita conector para unir con siguiente perfil
+        conectores++;
+      }
+    }
+
+    // Agregar perfiles completos hasta cubrir lo que falta
+    while (porCubrir > 0.001) {
+      perfiles++;
+      if (porCubrir <= PERFIL) {
+        // Este perfil cubre el resto - hay sobrante
+        var sobrantePerfil = PERFIL - porCubrir;
+        pasos.push('Perfil #' + perfiles + ': ' + (PERFIL*1000).toFixed(0) + 'mm, usa ' + (porCubrir*1000).toFixed(0) + 'mm, sobra ' + (sobrantePerfil*1000).toFixed(0) + 'mm');
+        sobrante = sobrantePerfil;
+        porCubrir = 0;
+      } else {
+        // Perfil completo no alcanza, necesita otro
+        pasos.push('Perfil #' + perfiles + ': ' + (PERFIL*1000).toFixed(0) + 'mm completo');
+        porCubrir = porCubrir - PERFIL;
+        sobrante = 0;
+        if (porCubrir > 0.001) conectores++; // conector entre perfiles de la misma hilera
+      }
+    }
+
+    detalle.push({ hilera: hileraNombre, pasos: pasos });
+  }
+
+  return {
+    perfiles: perfiles,
+    conectores: conectores,
+    jumpers: conectores,
+    sobrante: sobrante,
+    detalle: detalle
+  };
+}
+
+// Recalcular solo si ya se habia calculado antes
+function toggleDetalle(){
+  var exp = document.getElementById('detalle-expandido');
+  var btn = exp ? exp.parentElement.querySelector('button') : null;
+  if(!exp) return;
+  if(exp.style.display==='none'){
+    // Generar detalle completo
+    var r = window._perfDetalle;
+    var pr = window._perfParams;
+    var dh = '<div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Riel: <b style="color:var(--tx)">'+( pr.RL*1000).toFixed(0)+'mm</b> &nbsp;·&nbsp; Perfil: <b style="color:var(--tx)">'+(pr.PF*1000).toFixed(0)+'mm</b> &nbsp;·&nbsp; Hileras: <b style="color:var(--tx)">'+pr.HIL+'</b></div>';
+    r.detalle.forEach(function(h,i){
+      dh+='<div style="padding:8px 10px;background:rgba(255,255,255,0.'+(i%2===0?'02':'04')+');border-radius:4px;margin-bottom:3px">';
+      dh+='<div style="font-size:13px;font-weight:600;color:var(--ac);margin-bottom:3px">'+h.hilera+'</div>';
+      h.pasos.forEach(function(p){dh+='<div style="font-size:12px;color:var(--tx2);padding-left:10px;line-height:1.7">&#8250; '+p+'</div>';});
+      dh+='</div>';
+    });
+    if(r.sobrante>0.001){
+      dh+='<div style="margin-top:8px;padding:7px 10px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);border-radius:5px;font-size:13px;font-weight:600;">&#10003; Sobrante: <b style="color:var(--ac3)">'+(r.sobrante*1000).toFixed(0)+'mm</b> aprovechable</div>';
+    }
+    exp.innerHTML=dh;
+    exp.style.display='block';
+    if(btn) btn.innerHTML='&#128269; Ocultar calculo';
+  } else {
+    exp.style.display='none';
+    if(btn) btn.innerHTML='&#128269; Ver calculo';
+  }
+}
+
+function setZona(zona){
+  var grosorActual = VARS.fijacion.split('-')[0] || '30';
+  VARS.fijacion = grosorActual+'-'+zona;
+  VARS.cpt_zona = zona;
+  recalcSiHayDatos();
+}
+
+function updVars(){
+  // Vars se actualizan via setZona y cambiarPanel, no desde selects
+}
+
+function exportarPDF(){
+  if(!G || !G.TOT){
+    alert('Primero debes calcular una cubicación.');
+    return;
+  }
+  // Llenar header de impresion
+  var nombre  = document.getElementById('nombre-planta').value || 'Sin nombre';
+  var cliente = document.getElementById('nombre-cliente').value || '';
+  var ph = document.getElementById('print-header');
+  if(ph){
+    document.getElementById('ph-nombre').textContent = nombre;
+    // Cliente: mostrar etiqueta solo si hay valor
+    var elCliente = document.getElementById('ph-cliente');
+    if(cliente){
+      elCliente.textContent = 'Cliente: ' + cliente;
+      elCliente.style.display = 'block';
+    } else {
+      elCliente.style.display = 'none';
+    }
+    document.getElementById('ph-panel').textContent =
+      'Panel: ' + G.MARCA_FULL + '  ·  ' + G.TOT + ' paneles  ·  ' + G.KWP + ' kWp';
+    document.getElementById('ph-config').textContent =
+      G.NP + ' pan/fila × ' + G.NR + ' filas  ·  Perfil ' + (G.PF*1000) + 'mm  ·  Inclinación ' + G.TLD + '°  ·  ' +
+      (G.sT==='ang' ? 'Estructura con ángulo' : 'Estructura coplanar');
+    document.getElementById('ph-fecha').textContent =
+      'Fecha: ' + new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
+    // Potencia y paneles en el cuadro
+    document.getElementById('ph-kwp').textContent = G.KWP;
+    document.getElementById('ph-tot').textContent = G.TOT;
+  }
+  // Expandir el detalle de perfiles si esta oculto
+  var det = document.getElementById('perf-detalle');
+  var wasHidden = det && det.style.display==='none';
+  if(wasHidden) det.style.display='block';
+  window.print();
+  if(wasHidden) det.style.display='none';
+}
+
+// ══════════════════════════════════════════
+// MODO FILAS PERSONALIZADAS
+// ══════════════════════════════════════════
+var MODO_CUSTOM = false;
+
+function toggleModoCustom(){
+  MODO_CUSTOM = !MODO_CUSTOM;
+  var tog = document.getElementById('toggle-custom');
+  var knob = document.getElementById('toggle-knob');
+  var fc = document.getElementById('filas-custom');
+  var npInp = document.getElementById('np');
+
+  if(MODO_CUSTOM){
+    tog.style.background = 'var(--ac)';
+    tog.style.borderColor = 'var(--ac)';
+    knob.style.left = '18px';
+    knob.style.background = '#fff';
+    fc.style.display = 'block';
+    var npWrap=document.getElementById('np-wrap'); if(npWrap){npWrap.style.opacity='0.35';npWrap.style.pointerEvents='none';}
+  } else {
+    tog.style.background = 'var(--b2)';
+    tog.style.borderColor = 'var(--b2)';
+    knob.style.left = '1px';
+    knob.style.background = 'var(--tx3)';
+    fc.style.display = 'none';
+    var npWrap=document.getElementById('np-wrap'); if(npWrap){npWrap.style.opacity='1';npWrap.style.pointerEvents='auto';}
+  }
+  updFilas();
+  recalcSiHayDatos();
+  updTotal();
+}
+
+function updFilas(){
+  if(!MODO_CUSTOM) return;
+  var nr = +document.getElementById('nr').value || 1;
+  var np = +document.getElementById('np').value || 1;
+  var container = document.getElementById('filas-inputs');
+  var existing = container.querySelectorAll('input');
+
+  // Agregar o quitar inputs segun nr
+  while(container.children.length < nr){
+    var idx = container.children.length + 1;
+    var div = document.createElement('div');
+    div.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;';
+    var colors = ['#4a90d9','#5dbb8a','#c97a30','#8b6bbf'];
+    var col = colors[(idx-1) % colors.length];
+    div.style.cssText = 'display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;';
+    div.innerHTML = 
+      '<div style="display:flex;align-items:center;gap:6px;">'+
+        '<div style="width:3px;height:28px;background:'+col+';border-radius:2px;flex-shrink:0;"></div>'+
+        '<span style="font-size:11px;color:'+col+';font-family:Rajdhani,sans-serif;'+
+        'font-weight:700;letter-spacing:1px;text-transform:uppercase;">F'+idx+'</span>'+
+      '</div>'+
+      '<input type="number" class="fila-inp" data-fila="'+idx+'" min="1" max="30" value="'+np+'"'+
+      ' style="text-align:center;font-family:Rajdhani,sans-serif;font-size:16px;font-weight:700;'+
+      'background:var(--bg);border:1px solid '+col+'44;color:var(--tx);border-radius:6px;padding:8px;'+
+      'border-left:3px solid '+col+';"'+
+      ' onchange="recalcSiHayDatos();updTotal()">';
+    container.appendChild(div);
+  }
+  while(container.children.length > nr){
+    container.removeChild(container.lastChild);
+  }
+}
+
+function getPanelesPorFila(){
+  if(!MODO_CUSTOM){
+    var np = +document.getElementById('np').value || 1;
+    var nr = +document.getElementById('nr').value || 1;
+    var arr = [];
+    for(var i=0;i<nr;i++) arr.push(np);
+    return arr;
+  }
+  var inputs = document.querySelectorAll('.fila-inp');
+  return Array.from(inputs).map(function(inp){ return Math.max(1,+inp.value||1); });
+}
+
+function updTotal(){
+  var filas = getPanelesPorFila();
+  var tot = filas.reduce(function(a,b){ return a+b; }, 0);
+  var el = document.getElementById('total_pan');
+  var elDisp = document.getElementById('total_pan_disp');
+  if(el) el.value = tot;
+  if(elDisp) elDisp.textContent = tot;
+}
+
+function updBaseLabel(){
+  var tilt = +document.getElementById('tilt').value||30;
+  var lbl = document.getElementById('base-label');
+  if(lbl) lbl.textContent = tilt<=30 ? '15°-30°' : '30°-60°';
+}
+
+function recalcSiHayDatos(){
+  updTotal();
+  updBaseLabel();
+  if(G && G.TOT) calc();
+}
+
+function calc(){
+  var PW=+document.getElementById('pw').value/1000;
+  var PL=+document.getElementById('pl').value/1000;
+  var filasPan = getPanelesPorFila();
+  var NR = filasPan.length;
+  var NP = Math.max.apply(null, filasPan); // maximo para calculo de riel
+  var NP_FILAS = filasPan; // array real por fila
+  var GAP=+document.getElementById('gap').value/1000;
+  var SOB=+document.getElementById('sob').value/1000;
+  var TLD=+document.getElementById('tilt').value;
+  var RG=+document.getElementById('rgap').value/1000;
+  var PF=+document.getElementById('perf').value/1000;
+  var WP=+document.getElementById('wp').value;
+  var sT=ST;
+  var cj=true;
+  var cp=true;
+  var cc=true;
+
+  var T=TLD*Math.PI/180;
+  var TW=NP*PW+(NP-1)*GAP;
+  var RL=SOB+TW+SOB;
+  var DZ=PL*Math.cos(T), DY=PL*Math.sin(T);
+  var TOT=NP_FILAS.reduce(function(a,b){return a+b;},0), HIL=NR*2;
+  // MOTOR DE CORTE OPTIMIZADO
+  var resPerf = calcPerfiles(RL, PF, HIL);
+  var PRF   = resPerf.perfiles;
+  var PRFT  = resPerf.perfiles;  // total ya calculado optimizado
+  var CON   = resPerf.conectores; // conectores reales segun corte
+  var JP    = cj ? CON : 0;
+  var CPT   = cc ? HIL : 0;
+
+  // Actualizar indicador visual del perfil
+  var pinfo=document.getElementById('perfil-info');
+  if(pinfo){
+    var sobra = resPerf.sobrante * 1000;
+    if(resPerf.conectores === 0){
+      pinfo.style.display='block';
+      pinfo.style.display='block';
+      pinfo.style.background='rgba(0,255,136,.1)';
+      pinfo.style.border='1px solid rgba(0,255,136,.3)';
+      pinfo.style.color='#00ff88';
+      pinfo.style.fontSize='12px';
+    } else {
+      pinfo.style.display='block';
+      pinfo.style.display='block';
+      pinfo.style.background='rgba(255,102,0,.1)';
+      pinfo.style.border='1px solid rgba(255,102,0,.3)';
+      pinfo.style.color='#ff7700';
+      pinfo.style.fontSize='12px';
+    }
+  }
+  var END=NR*4, MID=NR*(NP-1)*2;
+  var PT=cp?MID:0;
+  var BD=sT=='ang'?TOT:0, BT=sT=='ang'?TOT:0, AL=sT=='cop'?TOT*2:0;
+  var BASE_TRAS_LABEL = TLD<=30 ? '15°-30°' : '30°-60°';
+  var AREA=(TOT*PW*PL).toFixed(1);
+  var PROF=NR*DZ+(NR-1)*RG;
+  var KWP=(TOT*WP/1000).toFixed(2);
+  // Calculos huella de carbono
+  var kwhAnio = Math.round(TOT*WP*1.46);          // 1460h sol promedio Chile
+  var co2Ton  = (kwhAnio*0.000404).toFixed(2);    // 0.404 kg CO2/kWh factor Chile
+  var arboles = Math.round(kwhAnio*0.404/21);     // 21 kg CO2/arbol/ano
+
+  var pActivo = PANELS[PANEL_ACTIVO];
+  G={PW,PL,NP,NR,GAP,SOB,TLD,RG,PF,sT,cj,cp,cc,TW,RL,DZ,DY,TOT,HIL,PRF,PRFT,END,MID,CON,PT,JP,CPT,BD,BT,AL,T,
+    GROSOR: pActivo.grosor,
+    MARCA_FULL: pActivo.marca+' '+pActivo.serie+' '+pActivo.modelo,
+    kwhAnio: kwhAnio,
+    KWP: parseFloat(KWP)};
+  // Mostrar secciones
+
+
+  document.getElementById('tabs').style.display='flex';
+  // Eco stats
+  var ecoDiv=document.getElementById('eco-stats');
+  if(ecoDiv){
+    document.getElementById('eco-kwh').textContent=kwhAnio.toLocaleString();
+    document.getElementById('eco-co2').textContent=co2Ton;
+    document.getElementById('eco-arb').textContent=arboles.toLocaleString();
+    ecoDiv.style.display='block';
+  }
+  document.getElementById('emp').style.display='none';
+  document.getElementById('res').style.display='block';
+
+  document.getElementById('sg').innerHTML=
+  document.getElementById('sg').innerHTML=
+    sc('bl',TOT,'un.','Total paneles')+
+    sc('or',KWP,'kWp','Potencia instalada')+
+    sc('gn',kwhAnio.toLocaleString(),'kWh/año','Generación estimada');
+
+
+  var grosorKey = G.GROSOR<=30?'30':'35';
+  var rows=[
+    tr(C.pan,G.MARCA_FULL+' ('+Math.round(PW*1000)+'x'+Math.round(PL*1000)+'mm)','Modulo FV',(MODO_CUSTOM ? NP_FILAS.join('+')+' pan.' : NP+'x'+NR+' filas'),TOT,'bl',PANELS[PANEL_ACTIVO].sap||null),
+    tr(C.rl,'Perfil riel '+PF*1000+'mm','Riel aluminio',PRF+' x '+HIL+' hileras',PRFT,'bl',SAP.riel[document.getElementById('perf').value]),
+    trFij(C.en,'Endclamp '+G.GROSOR+'mm','Fijacion final - grosor '+G.GROSOR+'mm','2 ext x 2 rieles x '+NR,END,'',SAP.end[grosorKey+'-A2']?SAP.end[grosorKey+'-A2'].cod:'',SAP.end[grosorKey+'-A4']?SAP.end[grosorKey+'-A4'].cod:'','end'),
+    trFij(C.mi,'Midclamp '+G.GROSOR+'mm','Fijacion intermedia - grosor '+G.GROSOR+'mm',(NP-1)+' sep x 2 rieles x '+NR,MID,'or',SAP.mid[grosorKey+'-A2']?SAP.mid[grosorKey+'-A2'].cod:'',SAP.mid[grosorKey+'-A4']?SAP.mid[grosorKey+'-A4'].cod:'','mid'),
+    tr(C.co,'Conector de riel','1 por hilera',HIL+' hileras',CON,'or',SAP.conector_riel),
+  ];
+  if(cp) rows.push(tr(C.pt,'Pletina dentada PT','1 por midclamp',MID+' midclamps',PT,'gn',SAP.pletina_pt));
+  if(cj) rows.push(tr(C.jp,'Conector Jumper de tierra','1 por conector de riel',CON+' conectores',JP,'gd',SAP.jumper));
+  if(cc) rows.push(trFij(C.cpt,'Conector puesta tierra','Extremo riel (5cm), 1/hilera',HIL+' hileras',CPT,'cy',SAP.cpt['A2']?SAP.cpt['A2'].cod:'',SAP.cpt['A4']?SAP.cpt['A4'].cod:'','cpt'));
+  document.getElementById('mb').innerHTML=rows.join('');
+
+
+  // Resumen corto + boton para ver detalle de corte
+  var detDiv=document.getElementById('perf-detalle');
+  if(detDiv){
+    // Guardar detalle completo para mostrar al hacer click
+    window._perfDetalle = resPerf;
+    window._perfParams = {RL:RL, PF:PF, HIL:HIL};
+
+    var sobraStr = resPerf.sobrante>0.001 ? ' · Sobra <b style="color:var(--ac3)">'+(resPerf.sobrante*1000).toFixed(0)+'mm</b>' : ' · Sin sobrante';
+    var iconRes = resPerf.conectores===0 ? '&#10003;' : '&#9656;';
+    var colorRes = resPerf.conectores===0 ? 'var(--ac3)' : 'var(--or)';
+
+    var dh = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">';
+    dh += '<div style="font-size:11px;color:var(--tx2)">';
+    dh += '<span style="color:'+colorRes+';font-weight:700;font-size:13px">'+iconRes+' '+resPerf.perfiles+' perfiles</span>';
+    dh += ' &nbsp;·&nbsp; <b style="color:var(--tx)">'+resPerf.conectores+'</b> conector(es)'+sobraStr;
+    dh += '</div>';
+    dh += '<button onclick="toggleDetalle()" style="padding:4px 12px;background:rgba(0,194,255,.1);border:1px solid var(--ac);border-radius:5px;color:var(--ac);font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;white-space:nowrap">&#128269; Ver calculo</button>';
+    dh += '</div>';
+    dh += '<div id="detalle-expandido" style="display:none;margin-top:10px;border-top:1px solid var(--b1);padding-top:10px"></div>';
+
+    detDiv.innerHTML = dh;
+    detDiv.style.display = 'block';
+  }
+
+  var ss=document.getElementById('stsec');
+  ss.className='sinfo '+(sT=='ang'?'ang':'cop');
+  document.getElementById('sttit').textContent=sT=='ang'?'Estructura con angulo '+TLD+'°':'Estructura coplanar';
+  document.getElementById('stb').innerHTML=sT=='ang'?
+    tr(C.bd,'Base delantera ajustable','Soporte frontal, 1/panel','1 x '+TOT+' paneles',BD,'or',SAP.base_delantera)+
+    tr(C.bt,'Base trasera '+BASE_TRAS_LABEL,'Soporte trasero hasta '+TLD+'°, 1/panel','1 x '+TOT+' paneles',BT,'or',TLD<=30?SAP.base_trasera['15-30'].cod:SAP.base_trasera['30-60'].cod):
+    tr(C.copl,'Anclaje tipo L','Montaje coplanar, 2/panel (riel sup+inf)','2 x '+TOT+' paneles',AL,'gn',SAP.anclaje_l);
+
+  var li=[{c:C.pan,t:'Panel'},{c:C.rl,t:'Riel'},{c:C.en,t:'Endclamp'},
+    {c:C.mi,t:'Midclamp'},{c:C.co,t:'Conector riel'},{c:C.pt,t:'Pletina PT'},
+    {c:C.jp,t:'Jumper tierra'},{c:C.cpt,t:'Conector PT'},
+    {c:sT=='ang'?C.bd:C.copl,t:sT=='ang'?'Base del.':'Anclaje L'},
+    {c:C.bt,t:sT=='ang'?'Base tras.':''}];
+
+}
+
+// Selector inline Normal/Costera para fijaciones
+function trFij(c,n,d,f,q,t,sapNorm,sapCost,fijId){
+  var isNorm = VARS.cpt_zona!=='A4';
+  var sapActual = isNorm ? sapNorm : sapCost;
+  var toggleHtml =
+    '<div class="fij-btns">' +
+      '<button class="fij-toggle fij-' + (isNorm?'on':'off') + '" id="btn-n-'+fijId+'" data-fij="'+fijId+'" data-zona="A2" data-norm="'+sapNorm+'" data-cost="'+sapCost+'">Normal</button>' +
+      '<button class="fij-toggle fij-' + (!isNorm?'on':'off') + '" id="btn-c-'+fijId+'" data-fij="'+fijId+'" data-zona="A4" data-norm="'+sapNorm+'" data-cost="'+sapCost+'">Costera</button>' +
+    '</div>' +
+    '<span class="sap-copy-btn sap-fij" id="sap-'+fijId+'" data-sap="'+sapActual+'" title="Copiar SKU">'+sapActual+'</span>';
+  return '<tr>' +
+    '<td><span class="dot" style="background:'+c+'"></span>'+n+'</td>' +
+    '<td>'+d+'</td>' +
+    '<td class="fml">'+f+'</td>' +
+    '<td style="text-align:center"><span class="qty '+t+'">'+q+'</span></td>' +
+    '<td class="td-fij">'+toggleHtml+'</td>' +
+    '</tr>';
+}
+
+function toggleFij(fijId, sapNorm, sapCost, zona){
+  var sapEl = document.getElementById('sap-'+fijId);
+  var btnN  = document.getElementById('btn-n-'+fijId);
+  var btnC  = document.getElementById('btn-c-'+fijId);
+  if(!sapEl) return;
+  var sap = zona==='A4' ? sapCost : sapNorm;
+  sapEl.setAttribute('data-sap', sap);
+  sapEl.textContent = sap;
+  if(btnN){ btnN.className = 'fij-toggle ' + (zona==='A2' ? 'fij-on' : 'fij-off'); }
+  if(btnC){ btnC.className = 'fij-toggle ' + (zona==='A4' ? 'fij-on' : 'fij-off'); }
+}
+
+function exCSV(){
+  var rows=document.querySelectorAll('#mb tr,#stb tr');
+  var csv='Item,Descripcion,Formula,Cantidad\n';
+  rows.forEach(function(r){var c=r.querySelectorAll('td');if(c.length){var l=[];c.forEach(function(x,i){if(i<4)l.push('"'+x.innerText.trim()+'"');});csv+=l.join(',')+'\n';}});
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='cubicacion.csv';a.click();
+}
+
+function rst(){
+  document.getElementById('panel_sel').value='jinko';
+  PANEL_ACTIVO='jinko';
+  actualizarFicha(PANELS['jinko']);
+  document.getElementById('pw').value=1134;document.getElementById('pl').value=2278;
+  document.getElementById('np').value=5;document.getElementById('nr').value=2;
+  document.getElementById('gap').value=40;document.getElementById('sob').value=50;
+  document.getElementById('tilt').value=30;document.getElementById('rgap').value=750;
+  document.getElementById('perf').value=4200;document.getElementById('wp').value=585;
+  document.getElementById('cjump').checked=true;document.getElementById('cpt').checked=true;document.getElementById('ccpt').checked=true;
+  setSt('ang');
+  document.getElementById('tabs').style.display='none';
+  document.getElementById('emp').style.display='flex';
+  document.getElementById('res').style.display='none';
+  G={};
+}
+
+// ══════════════════════════════════════════
+// 3D ISOMETRICO EN CANVAS 2D (sin librerías)
+// ══════════════════════════════════════════
+var viewAngleH=0.55, viewAngleV=0.45, viewZoom=1;
+var targetH=0.55, targetV=0.45, targetZ=1;
+var drag3=false, lx3=0, ly3=0;
+
+
+
+
+// Proyeccion isometrica: 3D -> 2D
+function proj(x,y,z,cx,cy,scale){
+  var cosH=Math.cos(viewAngleH), sinH=Math.sin(viewAngleH);
+  var cosV=Math.cos(viewAngleV), sinV=Math.sin(viewAngleV);
+  // rotar en Y (horizontal)
+  var rx = x*cosH - z*sinH;
+  var ry = y;
+  var rz = x*sinH + z*cosH;
+  // proyectar con inclinacion vertical
+  var px2 = rx;
+  var py2 = ry*cosV - rz*sinV;
+  return {x: cx + px2*scale, y: cy - py2*scale};
+}
+
+// Pre-calcular colores de celdas (solo 1 vez, no en cada frame)
+var cellColors = null;
+function preCellColors(NP, NR, cols, rows){
+  cellColors = [];
+  for(var pn=0;pn<NP*NR;pn++){
+    cellColors[pn]=[];
+    for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+      cellColors[pn].push((r+c)%2===0?'#1a2d52':'#162440');
+    }
+  }
+}
+
+// Ultimo angulo renderizado
+var lastH=-99, lastV=-99, lastZ=-99;
+
+
+
+
+
+
+
+
+
+var panelIdx=0;
+
+
+// lerp bilineal entre 4 puntos 2D
+
+
+
+
+// ══════════════════════════════════════════
+// PLANO 2D - Vista en planta SVG
+// ══════════════════════════════════════════
+function drawPlano2D(){
+  if(!G || !G.TOT) return;
+  var wrap = document.getElementById('plano2d-wrap');
+  if(!wrap){
+    // Intentar insertar el wrap si no existe
+    var pplan = document.getElementById('pplan');
+    if(pplan){ pplan.innerHTML='<div id="plano2d-wrap" style="padding:16px;"></div>'; }
+    wrap = document.getElementById('plano2d-wrap');
+    if(!wrap) return;
+  }
+
+  var NP=G.NP, NR=G.NR, PW=G.PW, PL=G.PL, GAP=G.GAP, SOB=G.SOB, RG=G.RG;
+  var TW=G.TW, RL=G.RL;
+
+  var W = 900, MARGIN = 60;
+  var panW = Math.floor((W - MARGIN*2 - (NP-1)*4) / NP);
+  var escala = (W - MARGIN*2) / RL;
+  var panH = Math.floor(PL * escala);
+  var rowGap = Math.floor(RG * escala);
+  var totalH = NR * panH + (NR-1) * rowGap + MARGIN*2 + 60;
+
+  function px(v){ return Math.round(SOB * escala + MARGIN + (v - SOB) * escala); }
+  function py(r, v){ return Math.round(MARGIN + r*(panH+rowGap) + v*escala); }
+  function pm(v){ return Math.round(v*1000)+'mm'; }
+
+  var svg = '<svg viewBox="0 0 '+W+' '+totalH+'" xmlns="http://www.w3.org/2000/svg" '+
+    'style="width:100%;background:#0d1428;border-radius:8px;display:block;">';
+
+  // Titulo
+  svg += '<text x="'+(W/2)+'" y="22" text-anchor="middle" fill="#00c2ff" '+
+    'font-size="14" font-weight="bold" font-family="Rajdhani,sans-serif" letter-spacing="2">'+
+    'PLANO DE INSTALACION - VISTA EN PLANTA</text>';
+  svg += '<text x="'+(W/2)+'" y="40" text-anchor="middle" fill="#4a5a88" '+
+    'font-size="11" font-family="Rajdhani,sans-serif">'+
+    NP+' paneles/fila  x  '+NR+' filas  =  '+G.TOT+' paneles   |   Riel '+pm(RL)+'   |   Perfil '+(G.PF*1000)+'mm'+
+    '</text>';
+
+  for(var r=0; r<NR; r++){
+    var y0 = MARGIN + 20 + r*(panH+rowGap);
+    var rz1 = y0 + panH*0.25;
+    var rz2 = y0 + panH*0.75;
+    var x0 = MARGIN + Math.round(SOB*escala);
+    var x1 = x0 + Math.round(TW*escala);
+
+    // Label fila
+    svg += '<text x="'+(MARGIN-8)+'" y="'+(y0+panH/2)+'" text-anchor="end" '+
+      'dominant-baseline="middle" fill="#8899cc" font-size="11" font-family="Rajdhani,sans-serif">F'+(r+1)+'</text>';
+
+    // Sombra fila
+    svg += '<rect x="'+(x0-2)+'" y="'+(y0-2)+'" width="'+(x1-x0+4)+'" height="'+(panH+4)+'" '+
+      'fill="rgba(0,0,0,0.3)" rx="4"/>';
+
+    // Paneles
+    for(var p=0; p<NP; p++){
+      var px0 = x0 + Math.round(p*(PW+GAP)*escala);
+      var pw2 = Math.round(PW*escala) - 1;
+      svg += '<rect x="'+px0+'" y="'+y0+'" width="'+pw2+'" height="'+panH+'" '+
+        'fill="#162238" stroke="#2a4060" stroke-width="1.5" rx="2"/>';
+      // Lineas celdas H
+      for(var ci=1;ci<7;ci++){
+        var ly = y0 + Math.round(panH*ci/7);
+        svg += '<line x1="'+px0+'" y1="'+ly+'" x2="'+(px0+pw2)+'" y2="'+ly+'" stroke="#1e3050" stroke-width="0.5"/>';
+      }
+      // Lineas celdas V
+      for(var cj=1;cj<4;cj++){
+        var lx = px0 + Math.round(pw2*cj/4);
+        svg += '<line x1="'+lx+'" y1="'+y0+'" x2="'+lx+'" y2="'+(y0+panH)+'" stroke="#1e3050" stroke-width="0.5"/>';
+      }
+      // Numero panel
+      svg += '<text x="'+(px0+pw2/2)+'" y="'+(y0+panH/2)+'" text-anchor="middle" '+
+        'dominant-baseline="middle" fill="#3a6a99" font-size="10" font-family="Rajdhani,sans-serif">P'+(r*NP+p+1)+'</text>';
+    }
+
+    // Rieles
+    svg += '<line x1="'+(MARGIN)+'" y1="'+rz1+'" x2="'+(W-MARGIN)+'" y2="'+rz1+'" stroke="#4488cc" stroke-width="3" stroke-linecap="round"/>';
+    svg += '<line x1="'+(MARGIN)+'" y1="'+rz2+'" x2="'+(W-MARGIN)+'" y2="'+rz2+'" stroke="#4488cc" stroke-width="3" stroke-linecap="round"/>';
+
+    // Endclamps
+    [[MARGIN, rz1],[W-MARGIN,rz1],[MARGIN,rz2],[W-MARGIN,rz2]].forEach(function(ec){
+      svg += '<rect x="'+(ec[0]-6)+'" y="'+(ec[1]-9)+'" width="12" height="18" fill="#cc3300" rx="2"/>';
+    });
+
+    // Midclamps
+    for(var mp=0; mp<NP-1; mp++){
+      var mx = x0 + Math.round((mp+1)*(PW+GAP)*escala - GAP*escala/2);
+      [[mx,rz1],[mx,rz2]].forEach(function(mc){
+        svg += '<rect x="'+(mc[0]-5)+'" y="'+(mc[1]-8)+'" width="10" height="16" fill="#ff6600" rx="2"/>';
+      });
+    }
+
+    // Conector riel + jumper
+    var cx = x0 + Math.round(TW*escala/2);
+    [[rz1],[rz2]].forEach(function(cy2){
+      svg += '<rect x="'+(cx-10)+'" y="'+(cy2[0]-10)+'" width="20" height="20" fill="#7733bb" rx="3"/>';
+      svg += '<rect x="'+(cx+12)+'" y="'+(cy2[0]-7)+'" width="14" height="14" fill="#ccaa00" rx="2"/>';
+    });
+  }
+
+  // Cota ancho total
+  var cotaY = MARGIN + 20 + NR*(panH+rowGap) - rowGap + 30;
+  svg += '<line x1="'+MARGIN+'" y1="'+cotaY+'" x2="'+(W-MARGIN)+'" y2="'+cotaY+'" stroke="#00c2ff" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>';
+  svg += '<text x="'+(W/2)+'" y="'+(cotaY+16)+'" text-anchor="middle" fill="#00c2ff" font-size="11" font-family="Rajdhani,sans-serif">'+pm(RL)+' (largo riel)</text>';
+
+  // Leyenda
+  var legY = totalH - 22;
+  var legItems = [{c:'#4488cc',t:'Riel'},{c:'#cc3300',t:'Endclamp'},{c:'#ff6600',t:'Midclamp'},{c:'#7733bb',t:'Conector riel'},{c:'#ccaa00',t:'Jumper'}];
+  legItems.forEach(function(li,i){
+    var lx = MARGIN + i*150;
+    svg += '<rect x="'+lx+'" y="'+(legY-8)+'" width="10" height="10" fill="'+li.c+'" rx="2"/>';
+    svg += '<text x="'+(lx+14)+'" y="'+legY+'" fill="#8899cc" font-size="10" font-family="Rajdhani,sans-serif">'+li.t+'</text>';
+  });
+
+  // Flechas
+  svg += '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00c2ff" stroke-width="1.5" stroke-linecap="round"/></marker></defs>';
+  svg += '</svg>';
+
+  wrap.innerHTML = '<div style="padding:10px;">'+svg+
+    '<div style="text-align:right;margin-top:8px">'+
+    '<button onclick="exportSVG()" style="padding:6px 14px;background:rgba(0,194,255,.1);border:1px solid var(--ac);'+
+    'border-radius:5px;color:var(--ac);font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;">'+
+    '↓ Exportar SVG</button></div></div>';
+}
+
+function exportSVG(){
+  var svg = document.querySelector('#plano2d-wrap svg');
+  if(!svg) return;
+  var blob = new Blob([svg.outerHTML], {type:'image/svg+xml'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'plano_solar.svg';
+  a.click();
+}
+
+
+// Event listener global para botones copiar SAP
+document.addEventListener('click', function(e){
+  // Toggle Normal/Costera en fijaciones
+  if(e.target && e.target.classList.contains('fij-toggle')){
+    var btn = e.target;
+    var fijId = btn.getAttribute('data-fij');
+    var zona  = btn.getAttribute('data-zona');
+    var norm  = btn.getAttribute('data-norm');
+    var cost  = btn.getAttribute('data-cost');
+    toggleFij(fijId, norm, cost, zona);
+    return;
+  }
+  if(e.target && e.target.classList.contains('sap-copy-btn')){
+    var cod = e.target.getAttribute('data-sap');
+    if(!cod) return;
+    var btn = e.target;
+    var original = btn.innerHTML;
+    var origColor = btn.style.color;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cod).then(function(){
+        btn.innerHTML = '&#10003; Copiado';
+        btn.style.color = '#ffffff';
+        btn.style.background = 'rgba(0,200,100,.3)';
+        btn.style.borderColor = 'rgba(0,200,100,.6)';
+        setTimeout(function(){
+          btn.innerHTML = original;
+          btn.style.color = origColor;
+          btn.style.background = '';
+          btn.style.borderColor = '';
+        }, 1400);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = cod; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      btn.innerHTML = '&#10003;';
+      btn.style.color = 'var(--ac3)';
+      setTimeout(function(){ btn.innerHTML = original; btn.style.color = 'var(--tx3)'; }, 1200);
+    }
+  }
+});
+
+window.onload=function(){
+  actualizarFicha(PANELS[PANEL_ACTIVO]);
+  updTotal();
+  updBaseLabel();
+  setSt('ang');
+  calc();
+};
+</script>
+  <!-- CREDITO -->
+  <div style="position:fixed;bottom:0;left:0;right:0;height:28px;background:rgba(9,14,26,0.97);
+    border-top:1px solid rgba(30,45,80,0.5);display:flex;align-items:center;justify-content:center;
+    gap:7px;font-size:11px;color:var(--tx3);font-family:'Exo 2',sans-serif;letter-spacing:0.5px;z-index:100;">
+    <span style="opacity:0.5;">Desarrollado por</span>
+    <span style="color:var(--tx2);opacity:0.65;letter-spacing:0.8px;">Luis Abarca Meza</span>
+    <span style="opacity:0.25;">·</span>
+    <span style="font-size:10px;opacity:0.4;">Cubicador Solar FV v3.1 · Dartel S.A.</span>
+  </div>
+</body>
+</html>
