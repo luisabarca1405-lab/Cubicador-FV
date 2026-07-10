@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cubicador Solar FV · Multi-Panel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap');
 :root{
@@ -151,7 +152,12 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
 .c3info{position:absolute;bottom:10px;left:10px;font-size:11px;color:var(--tx3);background:rgba(0,0,0,.5);padding:4px 9px;border-radius:5px;}
 .c3leg{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:7px;font-size:11px;color:#fff;line-height:1.8;}
 .c3leg div{display:flex;align-items:center;gap:5px;}
-@media(max-width:750px){.sidebar{width:240px;}.sgrid{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:repeat(2,1fr);}.leggrid{grid-template-columns:repeat(2,1fr);}}
+.tut-dot{width:6px;height:6px;border-radius:50%;background:var(--b2);display:inline-block;}
+.tut-dot.on{background:var(--ac);}
+body.tut-no-scroll{overflow:hidden!important;}
+#tutorial-overlay.active{display:block;}
+.tut-tip{padding:8px 10px;background:rgba(0,194,255,.08);border:1px solid rgba(0,194,255,.2);border-radius:6px;font-size:11px;color:var(--tx2);margin-top:8px;}
+@media(max-width:750px){.sidebar{width:240px;}.sgrid{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:repeat(2,1fr);}.leggrid{grid-template-columns:repeat(2,1fr);}#copy-bar-wrap{left:14px!important;}}
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;}
 
@@ -206,15 +212,6 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
   footer{display:block!important;position:fixed!important;bottom:0;left:0;right:0;
     text-align:center;font-size:7pt!important;color:#bbb!important;
     padding:3px 0;border-top:1px solid #eee;}
-  /* Div de credito fijo al pie */
-  body > div[style*="position:fixed"][style*="bottom:0"]{
-    position:fixed!important;bottom:0;left:0;right:0;
-    background:#fff!important;border-top:1px solid #e8edf2!important;
-    height:auto!important;padding:3px 0!important;
-  }
-  body > div[style*="position:fixed"][style*="bottom:0"] span{
-    color:#bbb!important;opacity:1!important;font-size:7pt!important;
-  }
 
   /* ── 1 SOLA HOJA ── */
   .mwrap{page-break-inside:avoid!important;}
@@ -237,7 +234,19 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
   <div class="logo">☀</div>
   <div><div class="htitle">Cubicador <span>Solar</span> FV</div>
   <div class="hsub">Cubicador fotovoltaico · Selector de paneles</div></div>
-  <div class="badge">v3.1</div>
+  <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+    <button onclick="startTutorial()" style="height:30px;padding:0 12px;border-radius:5px;
+      border:1px solid var(--b2);background:var(--bg3);cursor:pointer;font-size:11px;
+      color:var(--tx2);font-family:Rajdhani,sans-serif;letter-spacing:1px;transition:all .2s;">
+      ? Ayuda
+    </button>
+    <button onclick="abrirBuzon()" style="height:30px;padding:0 12px;border-radius:5px;
+      border:1px solid var(--b2);background:var(--bg3);cursor:pointer;font-size:11px;
+      color:var(--tx2);font-family:Rajdhani,sans-serif;letter-spacing:1px;transition:all .2s;">
+      ✉ Sugerencias
+    </button>
+    <div class="badge">v3.1</div>
+  </div>
 </header>
 <div class="app">
 <div class="sidebar">
@@ -366,7 +375,7 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
 
     <!-- Tipo de estructura: toggle pill con mini SVG -->
 
-    <div style="margin-bottom:2px;">
+    <div style="margin-bottom:2px;" id="tipo-techo-wrap">
       <div style="font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">Tipo de estructura</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
 
@@ -412,7 +421,24 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
 <div class="main">
   <div class="tabs" id="tabs" style="display:none">
     <div class="tab on" id="tmat" onclick="sw('mat')">Materiales</div>
-    
+    <div class="tab" id="t3d" onclick="sw('3d')">Bosquejo 3D</div>
+  </div>
+  <div class="p3d" id="p3d" style="display:none;position:relative;flex:1;background:#0a0f1e;">
+    <canvas id="cv3" style="display:block;width:100%;height:100%;"></canvas>
+    <div class="cam-btns">
+      <div class="cbtn" onclick="setView3D('iso')">Isométrica</div>
+      <div class="cbtn" onclick="setView3D('front')">Frontal</div>
+      <div class="cbtn" onclick="setView3D('side')">Lateral</div>
+      <div class="cbtn" onclick="toggleAutoRot()">⟳ Auto-rotar</div>
+    </div>
+    <div class="c3info" id="c3info"></div>
+    <div class="c3leg">
+      <div><span style="width:10px;height:10px;background:#99bbdd;display:inline-block;border-radius:2px;"></span>Riel</div>
+      <div><span style="width:10px;height:10px;background:#dd2200;display:inline-block;border-radius:2px;"></span>Endclamp</div>
+      <div><span style="width:10px;height:10px;background:#ff7700;display:inline-block;border-radius:2px;"></span>Midclamp</div>
+      <div><span style="width:10px;height:10px;background:#8833cc;display:inline-block;border-radius:2px;"></span>Conector</div>
+      <div><span style="width:10px;height:10px;background:#22aa44;display:inline-block;border-radius:2px;"></span>Pletina PT</div>
+    </div>
   </div>
   <div class="panel on" id="pmat">
     <div class="empty" id="emp"><div class="eico">☀</div>
@@ -422,40 +448,30 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
     <div id="res" style="display:none" class="rpad">
       <!-- Header solo visible en PDF/impresion -->
       <div id="print-header" style="display:none;margin-bottom:14px;">
-        <!-- Franja superior: logo + título + fecha -->
-        <div style="display:flex;justify-content:space-between;align-items:center;
-          background:#0d1e3a;border-radius:6px 6px 0 0;padding:10px 16px;gap:16px;">
-          <!-- Logo con fondo blanco recortado -->
-          <div style="background:#fff;border-radius:4px;padding:4px 8px;display:inline-flex;align-items:center;flex-shrink:0;">
-            <img src="data:image/png;base64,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"
-              style="height:32px;width:auto;object-fit:contain;display:block;">
-          </div>
-          <!-- Título centrado -->
-          <div style="flex:1;text-align:center;">
-            <div style="font-size:11px;color:#c0d4ee;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;">Cubicador Solar FV · Dartel S.A.</div>
-          </div>
-          <!-- Fecha alineada a la derecha -->
-          <div style="text-align:right;flex-shrink:0;">
-            <div id="ph-fecha" style="font-size:9px;color:#7a9abf;letter-spacing:0.5px;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:stretch;
+          background:#0d1e3a;border-radius:6px 6px 0 0;padding:12px 18px;gap:20px;">
+          <img src="data:image/png;base64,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" style="height:36px;object-fit:contain;filter:brightness(1.1);">
+          <div style="text-align:right;display:flex;flex-direction:column;justify-content:center;">
+            <div style="font-size:11px;color:#e0eaf8;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;">Cubicador Solar FV · Dartel S.A.</div>
+            <div id="ph-fecha" style="font-size:10px;color:#9ab8d8;margin-top:2px;"></div>
           </div>
         </div>
-        <!-- Franja inferior blanca: datos del proyecto -->
-        <div style="background:#fff;border:1px solid #d0dcea;border-top:none;border-radius:0 0 6px 6px;
-          padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+        <div style="background:#fff;border:1px solid #c0d0e8;border-top:3px solid #1a5a9a;
+          border-radius:0 0 6px 6px;padding:12px 18px;
+          display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
           <div style="flex:1;">
-            <div id="ph-cliente" style="font-size:8px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:2px;"></div>
-            <div id="ph-nombre" style="font-size:15px;font-weight:700;color:#0d1e3a;margin-bottom:4px;line-height:1.2;"></div>
-            <div id="ph-panel" style="font-size:9.5px;color:#445;margin-bottom:2px;"></div>
-            <div id="ph-config" style="font-size:9.5px;color:#667;"></div>
+            <div id="ph-cliente" style="font-size:8px;color:#888;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:2px;"></div>
+            <div id="ph-nombre" style="font-size:16px;font-weight:700;color:#0d1e3a;margin-bottom:5px;line-height:1.2;"></div>
+            <div id="ph-panel" style="font-size:10px;color:#334;margin-bottom:2px;"></div>
+            <div id="ph-config" style="font-size:10px;color:#334;"></div>
           </div>
-          <!-- Cuadro potencia/paneles -->
-          <div style="flex-shrink:0;background:#f4f7fb;border:1px solid #c8d8ea;border-radius:5px;
-            padding:8px 16px;text-align:center;min-width:90px;">
-            <div style="font-size:7.5px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Potencia</div>
-            <div id="ph-kwp" style="font-size:20px;font-weight:700;color:#1a5a9a;line-height:1.1;"></div>
-            <div style="font-size:8px;color:#7a8fa8;margin-bottom:6px;">kWp</div>
-            <div style="font-size:7.5px;color:#7a8fa8;text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Paneles</div>
-            <div id="ph-tot" style="font-size:16px;font-weight:700;color:#0d1e3a;line-height:1.1;"></div>
+          <div style="text-align:right;flex-shrink:0;background:#f0f5fc;border:1px solid #c0d0e8;
+            border-radius:5px;padding:8px 14px;min-width:100px;">
+            <div style="font-size:7px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Potencia</div>
+            <div id="ph-kwp" style="font-size:20px;font-weight:700;color:#1a5a9a;line-height:1;"></div>
+            <div style="font-size:8px;color:#666;margin-bottom:6px;">kWp</div>
+            <div style="font-size:7px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Paneles</div>
+            <div id="ph-tot" style="font-size:14px;font-weight:700;color:#0d1e3a;line-height:1;"></div>
           </div>
         </div>
       </div>
@@ -509,10 +525,39 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
       </div>
 
       <div class="mwrap">
+        <div id="copy-bar-wrap" style="display:none;position:fixed;left:314px;right:14px;bottom:44px;z-index:500;justify-content:center;pointer-events:none;">
+        <div id="copy-bar" style="pointer-events:auto;
+          background:#0f1d38;border:1px solid rgba(0,194,255,.3);border-radius:12px;
+          padding:9px 12px;display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;
+          box-shadow:0 12px 30px rgba(0,0,0,.45);">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,194,255,.15);
+            display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 3.5h6a1 1 0 0 1 1 1V6h1.5A1.5 1.5 0 0 1 19 7.5v12A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-12A1.5 1.5 0 0 1 6.5 6H8V4.5a1 1 0 0 1 1-1Z"
+                stroke="#00c2ff" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M8.5 11h7M8.5 14.5h7M8.5 18h4.5" stroke="#00c2ff" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="white-space:nowrap;">
+            <div id="copy-count" style="font-size:14px;font-weight:700;color:#fff;
+              font-family:Rajdhani,sans-serif;letter-spacing:.2px;"></div>
+            <div style="font-size:9px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;">
+              Lista para SAP / Excel</div>
+          </div>
+          <button onclick="copiarSeleccion('codigos')" style="padding:7px 16px;background:var(--ac);
+            border:none;border-radius:7px;color:#04121f;font-weight:700;white-space:nowrap;
+            font-family:Rajdhani,sans-serif;font-size:12px;letter-spacing:.5px;cursor:pointer;">
+            Copiar lista</button>
+          <button onclick="deseleccionarTodo()" style="padding:7px 12px;background:transparent;
+            border:1px solid var(--b2);border-radius:7px;color:var(--tx3);white-space:nowrap;
+            font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:.5px;cursor:pointer;">
+            ✕ Limpiar</button>
+        </div>
+        </div>
         <div class="mhdr" style="flex-wrap:wrap;gap:6px;">
           <h3>Lista de materiales</h3>
           <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;">
-            <button onclick="exportarPDF()" style="padding:5px 12px;background:rgba(93,187,138,.12);
+            <button id="btn-guardar-pdf" onclick="exportarPDF()" style="padding:5px 12px;background:rgba(93,187,138,.12);
               border:1px solid rgba(93,187,138,.4);border-radius:5px;color:var(--ac3);
               font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;
               text-transform:uppercase;transition:all .2s;"
@@ -524,14 +569,14 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
 
           </div>
         </div>
-        <table><thead><tr><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
+        <table><thead><tr><th style="width:32px;text-align:center;"><input type="checkbox" id="chk-all" onclick="toggleAllChk(this)" title="Seleccionar todos" style="cursor:pointer;accent-color:var(--ac);width:14px;height:14px;"></th><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
         <tbody id="mb"></tbody></table>
       </div>
       <!-- DETALLE OPTIMIZACION PERFILES -->
       <div id="perf-detalle" class="legwrap" style="display:none;margin-bottom:10px"></div>
 
       <div id="stsec" class="sinfo ang"><div class="stit" id="sttit"></div>
-        <table><thead><tr><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
+        <table><thead><tr><th style="width:32px;text-align:center;"><input type="checkbox" id="chk-all" onclick="toggleAllChk(this)" title="Seleccionar todos" style="cursor:pointer;accent-color:var(--ac);width:14px;height:14px;"></th><th>Item</th><th>Descripcion</th><th>Formula</th><th style="text-align:center">Cant.</th><th style="text-align:center">Cod. SAP</th></tr></thead>
         <tbody id="stb"></tbody></table>
       </div>
 
@@ -548,6 +593,232 @@ td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
 </div>
 </div>
 
+<style>
+/* ── MODO CLARO ── */
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#0a0f1e;--bg2:#0d1428;--bg3:#111c35;--panel:#141e38;
+  --b1:#1e2d50;--b2:#2a3d6a;
+  --ac:#00c2ff;--ac2:#0088cc;--ac3:#00ff88;
+  --gold:#ffb800;--or:#ff6600;--red:#dd2200;--pur:#8833cc;
+  --gr:#22aa44;--tx:#e8f0ff;--tx2:#8899cc;--tx3:#4a5a88;--cpt:#00ffcc;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;}
+body{height:100%;overflow:hidden;scrollbar-width:thin;}
+body{background:var(--bg);color:var(--tx);font-family:'Exo 2',sans-serif;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(0,194,255,.08),transparent 50%),
+  radial-gradient(ellipse at 80% 100%,rgba(0,255,136,.05),transparent 50%);}
+header{height:54px;background:linear-gradient(135deg,#0d1428,#111c35);
+  border-bottom:1px solid var(--b1);display:flex;align-items:center;
+  padding:0 18px;gap:11px;flex-shrink:0;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ac),var(--ac3),transparent);}
+.logo{width:32px;height:32px;background:linear-gradient(135deg,var(--ac),var(--ac3));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;
+  box-shadow:0 0 14px rgba(0,194,255,.3);flex-shrink:0;}
+.htitle{font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.htitle span{color:var(--ac);}
+.hsub{font-size:11px;color:var(--tx2);letter-spacing:1px;}
+.badge{margin-left:auto;background:rgba(0,194,255,.1);border:1px solid var(--ac);
+  color:var(--ac);font-size:10px;font-family:'Rajdhani',sans-serif;
+  padding:3px 10px;border-radius:20px;letter-spacing:1px;flex-shrink:0;}
+.app{display:flex;height:calc(100vh - 76px);overflow:hidden;position:relative;}
+.sidebar{width:300px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b1);
+  overflow-y:auto;padding:12px;height:100%;
+  scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;height:100%;}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--b1);flex-shrink:0;}
+.tab{padding:10px 22px;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none;}
+.tab:hover{color:var(--tx2);}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac);}
+.panel{flex:1;overflow-y:auto;display:none;
+  scrollbar-width:thin;scrollbar-color:var(--b2) var(--bg2);}
+.panel.on{display:block;}
+.panel::-webkit-scrollbar{width:5px;}
+.panel::-webkit-scrollbar-track{background:var(--bg2);}
+.panel::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px;}
+.panel::-webkit-scrollbar-thumb:hover{background:var(--ac2);}
+.sidebar{scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.st{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--ac);margin-bottom:9px;padding-bottom:5px;
+  border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:5px;}
+.st::before{content:'';width:3px;height:11px;background:var(--ac);border-radius:2px;}
+.fs{margin-bottom:16px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.fl label{display:block;font-size:10px;color:var(--tx2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.fl input,.fl select{width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:5px;
+  padding:7px 10px;color:var(--tx);font-family:'Exo 2',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.fl input:focus,.fl select:focus{border-color:var(--ac);}
+.fl input[type=number]{-moz-appearance:textfield;}
+.fl input[type=number]::-webkit-outer-spin-button,.fl input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.ficha{background:rgba(0,194,255,.05);border:1px solid rgba(0,194,255,.2);border-radius:7px;padding:10px;margin-bottom:14px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;}
+.fgrid .k{color:var(--tx2);display:block;font-size:10px;margin-bottom:1px;}.fgrid .v{color:var(--tx);font-weight:600;font-size:13px;}
+.fgrid .va{color:var(--ac);font-weight:600;}.fgrid .vg{color:var(--ac3);font-weight:600;}
+.ssel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px;}
+.sopt{border:2px solid var(--b1);border-radius:10px;padding:0;cursor:pointer;text-align:center;
+  transition:all .25s;background:var(--bg3);user-select:none;overflow:hidden;position:relative;}
+.sopt:hover{border-color:var(--b2);transform:translateY(-1px);}
+.sopt.on{border-color:var(--ac);background:rgba(0,194,255,.07);box-shadow:0 0 16px rgba(0,194,255,.15);}
+.sopt.on::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),var(--ac3),transparent);}
+.sopt-img{width:100%;height:88px;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.2);}
+.sopt-img svg{width:100%;height:100%;max-height:70px;}
+.sopt-info{padding:7px 10px 10px;}
+.sopt .sn{font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2);font-weight:600;}
+.sopt.on .sn{color:var(--ac);}
+.sopt .sd{font-size:10px;color:var(--tx3);margin-top:2px;}
+.cg{display:flex;flex-direction:column;gap:5px;}
+.ci{display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 8px;
+  background:var(--bg3);border:1px solid var(--b1);border-radius:5px;transition:border-color .2s;user-select:none;}
+.ci input{display:none;}
+.cb{width:13px;height:13px;border:2px solid var(--b2);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.ci input:checked~.cb{background:var(--ac);border-color:var(--ac);}
+.ci input:checked~.cb::after{content:'✓';color:#000;font-size:8px;font-weight:bold;}
+.cl{font-size:11px;color:var(--tx2);}
+.ci input:checked~.cl{color:var(--tx);}
+.bcalc{width:100%;padding:12px;background:linear-gradient(135deg,var(--ac2),var(--ac));border:none;border-radius:7px;
+  color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;box-shadow:0 4px 16px rgba(0,194,255,.3);margin-top:5px;transition:all .2s;}
+.bcalc:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,194,255,.45);}
+.breset{width:100%;padding:8px;background:transparent;border:1px solid var(--b2);border-radius:7px;
+  color:var(--tx2);font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:5px;transition:all .2s;}
+.breset:hover{border-color:var(--ac);color:var(--ac);}
+.rpad{padding:14px;}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--tx3);}
+.eico{font-size:44px;opacity:.2;}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.sc{background:var(--panel);border:1px solid var(--b1);border-radius:8px;padding:10px;text-align:center;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.bl::before{background:var(--ac);}.sc.gn::before{background:var(--ac3);}.sc.gd::before{background:var(--gold);}.sc.or::before{background:var(--or);}
+.sv{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;line-height:1;margin-bottom:4px;}
+.sc.bl .sv{color:var(--ac);}.sc.gn .sv{color:var(--ac3);}.sc.gd .sv{color:var(--gold);}.sc.or .sv{color:var(--or);}
+.su{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;}
+.sl{font-size:11px;color:var(--tx2);margin-top:5px;letter-spacing:.5px;}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.dc{background:var(--panel);border:1px solid var(--b1);border-radius:7px;padding:9px 11px;}
+.dl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;}
+.dv{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:600;color:var(--tx);}
+.du{font-size:10px;color:var(--tx2);}
+.dn{font-size:10px;color:var(--tx3);margin-top:2px;}
+.mwrap{background:var(--panel);border:1px solid var(--b1);border-radius:8px;overflow:hidden;margin-bottom:10px;}
+.mhdr{background:var(--bg3);padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--b1);}
+.mhdr h3{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 16px;text-align:left;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--b1);background:var(--bg3);}
+tbody tr{border-bottom:1px solid var(--b1);transition:background .1s;}
+tbody tr:hover{background:rgba(0,194,255,.04);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:12px 16px;font-size:13px;color:var(--tx2);vertical-align:middle;}
+td:first-child{color:var(--tx);font-weight:600;font-size:13px;}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle;flex-shrink:0;}
+.qty{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;padding:2px 10px;border-radius:20px;display:inline-block;min-width:44px;text-align:center;border:1px solid;}
+.qty.bl{background:rgba(0,194,255,.1);border-color:rgba(0,194,255,.3);color:var(--ac);}
+.qty.or{background:rgba(255,102,0,.1);border-color:rgba(255,102,0,.3);color:var(--or);}
+.qty.gn{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.3);color:var(--ac3);}
+.qty.gd{background:rgba(255,184,0,.1);border-color:rgba(255,184,0,.3);color:var(--gold);}
+.qty.cy{background:rgba(0,255,204,.1);border-color:rgba(0,255,204,.3);color:var(--cpt);}
+.sinfo{border-radius:7px;padding:9px 13px;margin-bottom:10px;}
+.sinfo.ang{background:rgba(255,102,0,.06);border:1px solid rgba(255,102,0,.2);}
+.sinfo.cop{background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);}
+.stit{font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.sinfo.ang .stit{color:var(--or);}.sinfo.cop .stit{color:var(--ac3);}
+.legwrap{background:var(--panel);border:1px solid var(--b1);border-radius:7px;padding:10px 14px;margin-bottom:10px;}
+.legtit{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--tx2);margin-bottom:7px;}
+.leggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.legi{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2);}
+.ebtn{padding:7px 14px;background:transparent;border:1px solid;border-radius:4px;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.ebtn.g{border-color:var(--ac3);color:var(--ac3);}.ebtn.g:hover{background:rgba(0,255,136,.1);}
+.ebtn.b{border-color:var(--ac);color:var(--ac);}.ebtn.b:hover{background:rgba(0,194,255,.1);}
+#cv{border-radius:8px;}
+.cam-btns{position:absolute;top:10px;left:10px;display:flex;gap:5px;z-index:10;}
+.cbtn{padding:5px 12px;background:rgba(0,0,0,.7);border:1px solid var(--b2);border-radius:4px;
+  color:var(--tx2);font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.cbtn:hover{border-color:var(--ac);color:var(--ac);}
+.c3info{position:absolute;bottom:10px;left:10px;font-size:11px;color:var(--tx3);background:rgba(0,0,0,.5);padding:4px 9px;border-radius:5px;}
+.c3leg{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:7px;font-size:11px;color:#fff;line-height:1.8;}
+.c3leg div{display:flex;align-items:center;gap:5px;}
+.tut-dot{width:6px;height:6px;border-radius:50%;background:var(--b2);display:inline-block;}
+.tut-dot.on{background:var(--ac);}
+body.tut-no-scroll{overflow:hidden!important;}
+#tutorial-overlay.active{display:block;}
+.tut-tip{padding:8px 10px;background:rgba(0,194,255,.08);border:1px solid rgba(0,194,255,.2);border-radius:6px;font-size:11px;color:var(--tx2);margin-top:8px;}
+@media(max-width:750px){.sidebar{width:240px;}.sgrid{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:repeat(2,1fr);}.leggrid{grid-template-columns:repeat(2,1fr);}#copy-bar-wrap{left:14px!important;}}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;}
+
+  /* ── OCULTAR ── */
+  header,footer,.sidebar,.tabs,.cam-btns,.bcalc,.breset,
+  #eco-stats,.fij-btns,.sgrid,#perfil-info,
+  button,.ebtn,.mhdr button,
+  .legwrap,.perf-det,#perf-detalle{display:none!important;}
+
+  /* ── LAYOUT ── */
+  @page{margin:12mm 14mm;}
+  body{margin:0;padding:0;background:#fff!important;color:#111!important;
+    font-family:Arial,sans-serif;font-size:9pt;}
+  .app,.main,.panel,.rpad{display:block!important;height:auto!important;
+    overflow:visible!important;background:#fff!important;padding:0!important;margin:0!important;}
+
+  /* ── HEADER ── */
+  #print-header{display:block!important;margin-bottom:12px;}
+
+  /* ── TABLA ── */
+  .mwrap{border:1px solid #c0d0e8!important;border-radius:4px!important;
+    margin-bottom:10px!important;page-break-inside:avoid!important;overflow:hidden!important;}
+  .mhdr{background:#0d1e3a!important;padding:7px 14px!important;border-bottom:none!important;}
+  .mhdr h3{color:#fff!important;font-size:9pt!important;letter-spacing:2px;}
+
+  table{border-collapse:collapse!important;width:100%!important;}
+  thead tr{background:#e8f0f8!important;}
+  thead th{background:#e8f0f8!important;color:#0d1e3a!important;font-size:8pt!important;
+    font-weight:700!important;letter-spacing:1px!important;
+    border-bottom:2px solid #1a5a9a!important;padding:6px 10px!important;}
+  tbody tr{background:#fff!important;border-bottom:1px solid #e4ecf4!important;}
+  tbody tr:nth-child(even){background:#f7fafd!important;}
+  td{color:#111!important;padding:6px 10px!important;font-size:9pt!important;background:transparent!important;}
+  td:first-child{color:#0d1e3a!important;font-weight:600!important;}
+
+  .dot{width:7px!important;height:7px!important;border-radius:50%!important;
+    display:inline-block!important;margin-right:5px!important;vertical-align:middle!important;}
+  .qty{border:1px solid #1a5a9a!important;color:#0d1e3a!important;
+    background:#e8f0f8!important;border-radius:3px!important;
+    font-size:9pt!important;padding:1px 7px!important;display:inline-block!important;}
+  .sap-fij,.sap-copy-btn{background:#e8f0f8!important;border:1px solid #1a5a9a!important;
+    color:#0d1e3a!important;font-size:9pt!important;font-weight:600!important;
+    padding:2px 7px!important;border-radius:3px!important;display:inline-block!important;}
+  .fij-btns{display:none!important;}
+  .td-fij{text-align:right!important;padding-right:10px!important;}
+
+  /* ── ESTRUCTURA ── */
+  .esttit{background:#fff4e6!important;color:#7a3a00!important;font-size:8pt!important;
+    border-bottom:2px solid #e0a050!important;padding:6px 14px!important;}
+
+  /* ── CREDITOS SUTILES ── */
+  footer{display:block!important;position:fixed!important;bottom:0;left:0;right:0;
+    text-align:center;font-size:7pt!important;color:#bbb!important;
+    padding:3px 0;border-top:1px solid #eee;}
+
+  /* ── 1 SOLA HOJA ── */
+  .mwrap{page-break-inside:avoid!important;}
+}
+#print-header{display:none;}
+#btn-ficha:hover{background:rgba(0,194,255,.3)!important;}
+.sap-copy-btn:hover{background:rgba(0,194,255,.18)!important;border-color:var(--ac)!important;}
+.sap-fij{font-family:monospace;font-size:13px;font-weight:600;color:var(--ac);letter-spacing:1px;cursor:pointer;padding:5px 12px;border-radius:4px;background:rgba(0,194,255,.1);border:1px solid rgba(0,194,255,.3);display:inline-block;transition:all .2s;}
+.fij-btns{display:flex;gap:3px;justify-content:flex-end;margin-bottom:3px;}
+.fij-toggle{font-family:Rajdhani,sans-serif;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:3px;cursor:pointer;border:1px solid;transition:all .15s;}
+.fij-on{background:rgba(0,194,255,.25);color:#fff;border-color:var(--ac);}
+.fij-off{background:transparent;color:var(--tx2);border-color:var(--b2);}
+.fij-toggle:hover{background:rgba(0,194,255,.15)!important;color:var(--ac)!important;border-color:var(--ac)!important;}
+.td-fij{text-align:right;padding-right:12px;white-space:nowrap;}
+.fml{color:var(--tx3);font-size:10px;}
+</style>
 <script>
 // ══════════════════════════════════════════
 // BASE DE DATOS DE PANELES
@@ -852,7 +1123,207 @@ function setSt(t){
 
 function sw(tab){
   document.getElementById('tmat').className='tab'+(tab=='mat'?' on':'');
+  document.getElementById('t3d').className='tab'+(tab=='3d'?' on':'');
   document.getElementById('pmat').className='panel'+(tab=='mat'?' on':'');
+  document.getElementById('p3d').style.display=(tab=='3d'?'block':'none');
+  if(tab=='3d') setTimeout(draw3D, 60);
+}
+
+window.addEventListener('resize', function(){
+  if(!ready3 || !renderer3) return;
+  var cont = document.getElementById('p3d');
+  var W = cont.clientWidth, H = cont.clientHeight;
+  if(W<=0||H<=0) return;
+  renderer3.setSize(W,H,false);
+  camera3.aspect = W/H;
+  camera3.updateProjectionMatrix();
+});
+
+/* ══════════ BOSQUEJO 3D ══════════ */
+var scene3=null, camera3=null, renderer3=null, ready3=false;
+var animId3=null, autoRot=true, view3='iso';
+
+function makeTex3(){
+  var c=document.createElement('canvas');
+  c.width=256; c.height=512;
+  var x=c.getContext('2d');
+  x.fillStyle='#111827'; x.fillRect(0,0,256,512);
+  x.fillStyle='#ccd8e0';
+  x.fillRect(0,0,256,12); x.fillRect(0,500,256,12);
+  x.fillRect(0,0,12,512); x.fillRect(244,0,12,512);
+  var cols=6,rows=12,pw=14,ph=14;
+  var cw=(256-pw*2)/cols,ch=(512-ph*2)/rows;
+  for(var r=0;r<rows;r++){
+    for(var cc=0;cc<cols;cc++){
+      var bx=pw+cc*cw+1,by=ph+r*ch+1,bw=cw-2,bh=ch-2;
+      var g=x.createLinearGradient(bx,by,bx+bw,by+bh);
+      g.addColorStop(0,'#1e2d4a');g.addColorStop(0.5,'#162238');g.addColorStop(1,'#1a2840');
+      x.fillStyle=g;x.fillRect(bx,by,bw,bh);
+      x.strokeStyle='rgba(100,160,220,0.25)';x.lineWidth=0.6;
+      for(var b=1;b<5;b++){x.beginPath();x.moveTo(bx+bw*b/5,by);x.lineTo(bx+bw*b/5,by+bh);x.stroke();}
+    }
+  }
+  x.fillStyle='#ccd8e0';x.fillRect(pw,254,256-pw*2,3);
+  return new THREE.CanvasTexture(c);
+}
+
+function cyl3(ax,ay,az,bx,by,bz,r,mat){
+  var a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz);
+  var d=new THREE.Vector3().subVectors(b,a),len=d.length();
+  if(len<0.001)return;
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),mat);
+  m.position.copy(a).lerp(b,0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+  scene3.add(m);
+}
+
+function addPanel3(x0,z0,FY,BY,DZ,DY,PW,PL,T,panTex,mAl){
+  var cx=x0+PW/2, cy=FY+DY/2, cz=z0+DZ/2;
+  var geo=new THREE.PlaneGeometry(PW,PL);
+  var mat=new THREE.MeshBasicMaterial({map:panTex,side:THREE.DoubleSide});
+  var mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(cx,cy,cz);
+  mesh.rotation.x=(Math.PI/2 - T);
+  scene3.add(mesh);
+  cyl3(x0,FY,z0,x0+PW,FY,z0,0.018,mAl);
+  cyl3(x0,BY,z0+DZ,x0+PW,BY,z0+DZ,0.018,mAl);
+  cyl3(x0,FY,z0,x0,BY,z0+DZ,0.018,mAl);
+  cyl3(x0+PW,FY,z0,x0+PW,BY,z0+DZ,0.018,mAl);
+}
+
+function draw3D(){
+  if(!G || !G.TOT) return;
+  var cont=document.getElementById('p3d');
+  var cv=document.getElementById('cv3');
+  var W=cont.clientWidth, H=cont.clientHeight;
+  if(W<=0||H<=0){W=800;H=500;}
+
+  if(animId3) cancelAnimationFrame(animId3);
+  scene3=new THREE.Scene();
+  var skyC=document.createElement('canvas'); skyC.width=2; skyC.height=256;
+  var sctx=skyC.getContext('2d');
+  var grad=sctx.createLinearGradient(0,0,0,256);
+  grad.addColorStop(0,'#0d2a5c'); grad.addColorStop(1,'#4477bb');
+  sctx.fillStyle=grad; sctx.fillRect(0,0,2,256);
+  scene3.background=new THREE.CanvasTexture(skyC);
+
+  camera3=new THREE.PerspectiveCamera(45,W/H,0.05,200);
+  renderer3=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  renderer3.setSize(W,H,false);
+
+  var PW=G.PW, PL=G.PL, GAP=G.GAP, SOB=G.SOB, RG=G.RG, T=G.T;
+  var NR=G.NR, filas=G.NP_FILAS && G.NP_FILAS.length===NR ? G.NP_FILAS : Array(NR).fill(G.NP);
+  var maxNP=Math.max.apply(null,filas);
+  var TW_MAX=maxNP*PW+(maxNP-1)*GAP;
+  var DZ=G.DZ, DY=G.DY, FY=0.15, BY=FY+DY;
+  var PROF=NR*DZ+(NR-1)*RG;
+
+  var mTecho=new THREE.MeshBasicMaterial({color:0xc8b89a});
+  var mEst=new THREE.MeshBasicMaterial({color:0xbbccdd});
+  var mRiel=new THREE.MeshBasicMaterial({color:0x99bbdd});
+  var mEnd=new THREE.MeshBasicMaterial({color:0xdd2200});
+  var mMid=new THREE.MeshBasicMaterial({color:0xff7700});
+  var mCon=new THREE.MeshBasicMaterial({color:0x8833cc});
+  var mPT=new THREE.MeshBasicMaterial({color:0x22aa44});
+  var mAl=new THREE.MeshBasicMaterial({color:0xddeeff});
+
+  var techo=new THREE.Mesh(new THREE.BoxGeometry(TW_MAX+1.2, 0.06, PROF+1.2), mTecho);
+  techo.position.set(TW_MAX/2, -0.03, PROF/2);
+  scene3.add(techo);
+
+  var panTex=makeTex3();
+
+  for(var f=0; f<NR; f++){
+    var np=filas[f];
+    var tw=np*PW+(np-1)*GAP;
+    var x0Row=(TW_MAX-tw)/2;
+    var z0=f*(DZ+RG);
+    var riel=SOB+tw+SOB;
+    var xr0=x0Row-SOB, xr1=x0Row+tw+SOB;
+
+    // patas: 5 puntos fijos a lo ancho de la fila
+    var puntos=[xr0, x0Row+tw*0.25, x0Row+tw*0.5, x0Row+tw*0.75, xr1];
+    for(var pi=0; pi<puntos.length; pi++){
+      var px=puntos[pi];
+      cyl3(px,0,z0,px,FY,z0,0.02,mEst);            // pata frontal vertical
+      cyl3(px,FY,z0,px,BY,z0+DZ,0.022,mEst);        // hipotenusa inclinada
+      cyl3(px,0,z0+DZ,px,BY,z0+DZ,0.02,mEst);       // pata trasera vertical
+    }
+    // rieles (2 por fila, a 25% y 75% del panel)
+    var rz1=z0+DZ*0.25, ry1=FY+DY*0.25;
+    var rz2=z0+DZ*0.75, ry2=FY+DY*0.75;
+    cyl3(xr0,ry1,rz1,xr1,ry1,rz1,0.025,mRiel);
+    cyl3(xr0,ry2,rz2,xr1,ry2,rz2,0.025,mRiel);
+    // endclamps
+    [xr0,xr1].forEach(function(xe){
+      cyl3(xe,ry1-0.03,rz1,xe,ry1+0.03,rz1,0.03,mEnd);
+      cyl3(xe,ry2-0.03,rz2,xe,ry2+0.03,rz2,0.03,mEnd);
+    });
+    // conectores de riel (si hay mas de 1 perfil por riel)
+    var nPerf=Math.ceil(riel/4.2);
+    for(var c=1;c<nPerf;c++){
+      var xc=xr0+c*4.2;
+      if(xc<xr1){
+        cyl3(xc,ry1-0.025,rz1,xc,ry1+0.025,rz1,0.035,mCon);
+        cyl3(xc,ry2-0.025,rz2,xc,ry2+0.025,rz2,0.035,mCon);
+      }
+    }
+    // paneles + midclamps + pletinas PT
+    for(var p=0;p<np;p++){
+      var px0=x0Row+p*(PW+GAP);
+      addPanel3(px0,z0,FY,BY,DZ,DY,PW,PL,T,panTex,mAl);
+      if(p>0){
+        var xm=px0-GAP/2;
+        cyl3(xm,ry1-0.03,rz1,xm,ry1+0.03,rz1,0.028,mMid);
+        cyl3(xm,ry2-0.03,rz2,xm,ry2+0.03,rz2,0.028,mMid);
+        var pt=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.01,0.08),mPT);
+        pt.position.set(xm,ry1+0.04,rz1);
+        scene3.add(pt);
+      }
+    }
+  }
+
+  setView3D(view3);
+  document.getElementById('c3info').textContent=
+    G.NP+' pan/fila aprox. x '+NR+' filas = '+G.TOT+' paneles · Inclinacion '+G.TLD+'°';
+
+  ready3=true;
+  scene3.userData.center={x:TW_MAX/2, y:BY/2, z:PROF/2};
+  scene3.userData.radius=Math.max(TW_MAX,PROF)*1.1+3;
+  scene3.userData.angle=0.7;
+  setView3D(view3);
+
+  function animate(){
+    animId3=requestAnimationFrame(animate);
+    if(autoRot){
+      var c=scene3.userData.center, r=scene3.userData.radius;
+      scene3.userData.angle += 0.004;
+      var a=scene3.userData.angle;
+      camera3.position.set(c.x+Math.cos(a)*r, c.y+r*0.55, c.z+Math.sin(a)*r);
+      camera3.lookAt(c.x,c.y,c.z);
+    }
+    renderer3.render(scene3,camera3);
+  }
+  animate();
+}
+
+function setView3D(v){
+  view3=v;
+  if(!camera3 || !G) return;
+  var filas=G.NP_FILAS && G.NP_FILAS.length===G.NR ? G.NP_FILAS : Array(G.NR).fill(G.NP);
+  var maxNP=Math.max.apply(null,filas);
+  var TW_MAX=maxNP*G.PW+(maxNP-1)*G.GAP;
+  var PROF=G.NR*G.DZ+(G.NR-1)*G.RG;
+  var BY=0.15+G.DY;
+  var cx=TW_MAX/2, cy=BY/2, cz=PROF/2;
+  if(v=='iso') camera3.position.set(cx, BY+PROF*0.9, cz+PROF*1.1+1.5);
+  else if(v=='front') camera3.position.set(cx, BY*1.4, cz+Math.max(TW_MAX,PROF)*1.6+2);
+  else if(v=='side') camera3.position.set(cx+Math.max(TW_MAX,PROF)*1.6+2, BY*1.4, cz);
+  camera3.lookAt(cx,cy,cz);
+}
+
+function toggleAutoRot(){
+  autoRot=!autoRot;
 }
 
 function sc(t,v,u,l){return'<div class="sc '+t+'"><div class="sv">'+v+'</div><div class="su">'+u+'</div><div class="sl">'+l+'</div></div>';}
@@ -869,7 +1340,9 @@ function tr(c,n,d,f,q,t,sap){
   } else {
     sapCol = '<td style="text-align:center"><span style="font-size:10px;color:var(--tx3)">-</span></td>';
   }
+  var chkTd = sap ? '<td style="text-align:center;padding:0 4px;"><input type="checkbox" class="sap-chk" data-sap="'+sap+'" data-item="'+n+'" style="cursor:pointer;accent-color:var(--ac);width:14px;height:14px;"></td>' : '<td></td>';
   return '<tr>' +
+    chkTd +
     '<td><span class="dot" style="background:' + c + '"></span>' + n + '</td>' +
     '<td>' + d + '</td>' +
     '<td style="color:var(--tx3);font-size:10px">' + f + '</td>' +
@@ -984,25 +1457,216 @@ function updVars(){
   // Vars se actualizan via setZona y cambiarPanel, no desde selects
 }
 
+var TUT_STEPS=[
+  {titulo:'1 · Seleccionar panel',icono:'☀',sel:'#panel_sel',
+   texto:'En el sidebar izquierdo elige el <b>panel solar</b> según el proyecto: JinkoSolar 585W, 625W, 720W o LONGi 585W.<br><br>Accede a la <b>ficha técnica</b> y <b>certificado SEC</b> con los botones ↗.',
+   tip:'💡 El panel 720W tiene una advertencia de alta potencia — léela antes de usarlo.'},
+  {titulo:'2 · Configurar',icono:'⚙',sel:'#np-wrap',
+   texto:'Ingresa <b>Paneles/fila</b> y <b>N° filas</b>. El total se actualiza automáticamente.<br><br>Para filas con diferente cantidad de paneles activa el toggle <b>"Filas con distinto N° de paneles"</b>.',
+   tip:'💡 Máximo 4 filas con diferente cantidad de paneles cada una.'},
+  {titulo:'3 · Tipo de techo y perfil',icono:'🏠',sel:'#tipo-techo-wrap',
+   texto:'Selecciona el tipo de techo:<br><br>• <b>Techo plano</b> → Estructura con ángulo<br>• <b>Techo inclinado</b> → Estructura coplanar<br><br>Elige inclinación (30° o 60°) y perfil de riel.',
+   tip:'💡 El cubicador calcula el corte óptimo de perfiles para minimizar el desperdicio.'},
+  {titulo:'4 · Lista de materiales',icono:'📋',sel:'.mhdr',
+   texto:'Al calcular aparece la <b>lista completa</b> con cantidades y códigos SAP.<br><br>• Clic en el código SAP para copiarlo<br>• Botones <b>Normal / Costera</b> en fijaciones según stock disponible',
+   tip:'💡 El indicador de perfiles muestra cuántos cortes necesitas y cuánto sobra aprovechable.'},
+  {titulo:'5 · Copiar para SAP',icono:'📋',sel:'#chk-all',
+   texto:'Marca los checkboxes ☑ de los ítems que necesitas y usa la barra flotante <b>"Copiar lista"</b> para pegar los códigos directo en SAP o Excel.',
+   tip:'💡 El checkbox de la cabecera selecciona todos los ítems a la vez.'},
+  {titulo:'6 · Copiar un solo código',icono:'🖱',sel:'.sap-copy-btn',
+   texto:'¿Solo necesitas un código? Haz <b>clic directo</b> sobre el número SAP de esa fila (sin marcar el checkbox) y se copia al instante.',
+   tip:'💡 Útil cuando necesitas un único código rápido, sin armar una lista completa.'},
+  {titulo:'7 · Guardar PDF',icono:'📄',sel:'#btn-guardar-pdf',
+   texto:'Ingresa <b>nombre del proyecto</b> y <b>cliente</b> en configuración.<br><br>Haz clic en <b>↓ Guardar PDF</b>. El PDF incluye logo Dartel, datos del proyecto y lista de materiales lista para presentar.',
+   tip:'💡 Diseñado para presentar al cliente o adjuntar a una cotización.'}
+];
+var tutIdx=0;
+function cerrarModal(id){document.getElementById(id).style.display='none';}
+
+function startTutorial(){
+  tutIdx=0;
+  document.getElementById('tutorial-overlay').classList.add('active');
+  document.body.classList.add('tut-no-scroll');
+  showTutStep(0);
+}
+function endTutorial(){
+  document.getElementById('tutorial-overlay').classList.remove('active');
+  document.getElementById('tut-spotlight').style.display='none';
+  document.getElementById('tutorial-box').style.display='none';
+  document.body.classList.remove('tut-no-scroll');
+}
+function showTutStep(idx){
+  var s=TUT_STEPS[idx];
+  var el=s.sel?document.querySelector(s.sel):null;
+  if(el){
+    el.scrollIntoView({block:'center',behavior:'smooth'});
+    setTimeout(function(){positionTutOn(el,s,idx);},280);
+  }else{
+    document.getElementById('tut-spotlight').style.display='none';
+    var box=document.getElementById('tutorial-box');
+    box.style.display='block';
+    box.style.left='50%';box.style.top='50%';box.style.transform='translate(-50%,-50%)';
+    fillTutBox(s,idx);
+  }
+}
+function positionTutOn(el,s,idx){
+  var r=el.getBoundingClientRect();
+  var pad=8;
+  var spotTop=Math.max(0,r.top-pad);
+  var spotLeft=Math.max(0,r.left-pad);
+  var spotBottom=Math.min(window.innerHeight,r.bottom+pad);
+  var spotRight=Math.min(window.innerWidth,r.right+pad);
+  var spot=document.getElementById('tut-spotlight');
+  spot.style.display='block';
+  spot.style.left=spotLeft+'px';
+  spot.style.top=spotTop+'px';
+  spot.style.width=(spotRight-spotLeft)+'px';
+  spot.style.height=(spotBottom-spotTop)+'px';
+
+  var box=document.getElementById('tutorial-box');
+  // Medir la caja fuera de pantalla primero (con el contenido ya cargado)
+  box.style.display='block';
+  box.style.transform='none';
+  box.style.top='-9999px';
+  box.style.left='-9999px';
+  fillTutBox(s,idx);
+  var boxW=box.offsetWidth||300;
+  var boxH=box.offsetHeight||220;
+
+  var gap=18, margin=14;
+  var vw=window.innerWidth, vh=window.innerHeight;
+  var spaceBelow=vh-spotBottom, spaceAbove=spotTop, spaceRight=vw-spotRight, spaceLeft=spotLeft;
+  var top,left;
+
+  if(spaceBelow>=boxH+gap){
+    top=spotBottom+gap;
+    left=clampNum(r.left,margin,vw-boxW-margin);
+  }else if(spaceAbove>=boxH+gap){
+    top=spotTop-boxH-gap;
+    left=clampNum(r.left,margin,vw-boxW-margin);
+  }else if(spaceRight>=boxW+gap){
+    left=spotRight+gap;
+    top=clampNum(r.top,margin,vh-boxH-margin);
+  }else if(spaceLeft>=boxW+gap){
+    left=spotLeft-boxW-gap;
+    top=clampNum(r.top,margin,vh-boxH-margin);
+  }else{
+    // Sin espacio libre junto al elemento: usar una esquina fija que no lo tape
+    top=vh-boxH-margin;
+    left=vw-boxW-margin;
+  }
+  box.style.top=top+'px';
+  box.style.left=left+'px';
+}
+function clampNum(v,min,max){ if(max<min) return min; return Math.max(min,Math.min(max,v)); }
+function fillTutBox(s,idx){
+  var total=TUT_STEPS.length;
+  document.getElementById('tut-step-label').textContent='Paso '+(idx+1)+' de '+total;
+  document.getElementById('tut-icon').textContent=s.icono;
+  document.getElementById('tut-title').textContent=s.titulo;
+  document.getElementById('tut-desc').innerHTML=s.texto+(s.tip?('<div class="tut-tip">'+s.tip+'</div>'):'');
+  var dots='';
+  for(var i=0;i<total;i++){ dots+='<span class="tut-dot'+(i===idx?' on':'')+'"></span>'; }
+  document.getElementById('tut-dots').innerHTML=dots;
+  document.getElementById('tut-next-btn').textContent=idx===total-1?'✓ Listo':'Siguiente →';
+}
+function nextStep(){
+  if(tutIdx>=TUT_STEPS.length-1){ endTutorial(); return; }
+  tutIdx++; showTutStep(tutIdx);
+}
+window.addEventListener('resize',function(){
+  var ov=document.getElementById('tutorial-overlay');
+  if(ov&&ov.classList.contains('active')) showTutStep(tutIdx);
+});
+
+function abrirBuzon(){
+  document.getElementById('modal-buzon').style.display='flex';
+  document.getElementById('buz-nombre').value='';
+  document.getElementById('buz-mensaje').value='';
+}
+function enviarSugerencia(){
+  var nombre=document.getElementById('buz-nombre').value.trim();
+  var tipo=document.getElementById('buz-tipo').value;
+  var msg=document.getElementById('buz-mensaje').value.trim();
+  if(!msg){alert('Por favor escribe tu sugerencia.');return;}
+  var btn=document.getElementById('sug-btn');
+  var txtOrig=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.style.opacity='.6';btn.textContent='Enviando...';}
+  document.getElementById('sug-f-subject').value='[Cubicador FV] '+tipo+' - '+(nombre||'Anónimo');
+  document.getElementById('sug-f-nombre').value=nombre||'Anónimo';
+  document.getElementById('sug-f-tipo').value=tipo;
+  document.getElementById('sug-f-mensaje').value=msg;
+  document.getElementById('sug-form').submit();
+  setTimeout(function(){
+    cerrarModal('modal-buzon');
+    if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent=txtOrig;}
+    alert('¡Gracias! Tu sugerencia fue enviada.');
+  },900);
+}
+
+document.addEventListener('click',function(e){
+  ['modal-tutorial','modal-buzon'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&e.target===el)el.style.display='none';
+  });
+});
+
+function toggleAllChk(m){
+  document.querySelectorAll('.sap-chk').forEach(function(c){c.checked=m.checked;});
+  actualizarCopyBar();
+}
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.classList.contains('sap-chk'))actualizarCopyBar();
+});
+function actualizarCopyBar(){
+  var checked=document.querySelectorAll('.sap-chk:checked');
+  var wrap=document.getElementById('copy-bar-wrap');
+  var cnt=document.getElementById('copy-count');
+  if(!wrap)return;
+  if(checked.length>0){
+    wrap.style.display='flex';
+    cnt.textContent=checked.length+' código'+(checked.length>1?'s':'')+' seleccionado'+(checked.length>1?'s':'');
+  }else{wrap.style.display='none';}
+  var all=document.querySelectorAll('.sap-chk');
+  var master=document.getElementById('chk-all');
+  if(master)master.checked=all.length>0&&checked.length===all.length;
+}
+function copiarSeleccion(modo){
+  var checked=document.querySelectorAll('.sap-chk:checked');
+  if(!checked.length)return;
+  var lineas=[];
+  checked.forEach(function(chk){
+    var sap=chk.getAttribute('data-sap');
+    var item=chk.getAttribute('data-item');
+    var row=chk.closest('tr');
+    var qty=row&&row.querySelector('.qty')?row.querySelector('.qty').textContent.trim():'';
+    lineas.push(modo==='codigos'?sap:item+'\t'+qty+'\t'+sap);
+  });
+  navigator.clipboard.writeText(lineas.join('\n')).then(function(){
+    var cnt=document.getElementById('copy-count');
+    var bar=document.getElementById('copy-bar');
+    var origBg=bar.style.background;
+    bar.style.background='rgba(93,187,138,.2)';
+    cnt.textContent='✓ Copiado al portapapeles';
+    setTimeout(function(){bar.style.background=origBg;actualizarCopyBar();},1600);
+  }).catch(function(){alert('No se pudo copiar. Intenta en otro navegador.');});
+}
+function deseleccionarTodo(){
+  document.querySelectorAll('.sap-chk').forEach(function(c){c.checked=false;});
+  var m=document.getElementById('chk-all');if(m)m.checked=false;
+  actualizarCopyBar();
+}
+
 function exportarPDF(){
   if(!G || !G.TOT){
     alert('Primero debes calcular una cubicación.');
     return;
   }
   // Llenar header de impresion
-  var nombre  = document.getElementById('nombre-planta').value || 'Sin nombre';
-  var cliente = document.getElementById('nombre-cliente').value || '';
+  var nombre = document.getElementById('nombre-planta').value || 'Sin nombre';
   var ph = document.getElementById('print-header');
   if(ph){
     document.getElementById('ph-nombre').textContent = nombre;
-    // Cliente: mostrar etiqueta solo si hay valor
-    var elCliente = document.getElementById('ph-cliente');
-    if(cliente){
-      elCliente.textContent = 'Cliente: ' + cliente;
-      elCliente.style.display = 'block';
-    } else {
-      elCliente.style.display = 'none';
-    }
     document.getElementById('ph-panel').textContent =
       'Panel: ' + G.MARCA_FULL + '  ·  ' + G.TOT + ' paneles  ·  ' + G.KWP + ' kWp';
     document.getElementById('ph-config').textContent =
@@ -1010,9 +1674,6 @@ function exportarPDF(){
       (G.sT==='ang' ? 'Estructura con ángulo' : 'Estructura coplanar');
     document.getElementById('ph-fecha').textContent =
       'Fecha: ' + new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
-    // Potencia y paneles en el cuadro
-    document.getElementById('ph-kwp').textContent = G.KWP;
-    document.getElementById('ph-tot').textContent = G.TOT;
   }
   // Expandir el detalle de perfiles si esta oculto
   var det = document.getElementById('perf-detalle');
@@ -1185,6 +1846,7 @@ function calc(){
 
   var pActivo = PANELS[PANEL_ACTIVO];
   G={PW,PL,NP,NR,GAP,SOB,TLD,RG,PF,sT,cj,cp,cc,TW,RL,DZ,DY,TOT,HIL,PRF,PRFT,END,MID,CON,PT,JP,CPT,BD,BT,AL,T,
+    NP_FILAS: filasPan,
     GROSOR: pActivo.grosor,
     MARCA_FULL: pActivo.marca+' '+pActivo.serie+' '+pActivo.modelo,
     kwhAnio: kwhAnio,
@@ -1203,6 +1865,7 @@ function calc(){
   }
   document.getElementById('emp').style.display='none';
   document.getElementById('res').style.display='block';
+  if(document.getElementById('p3d').style.display==='block'){ draw3D(); }
 
   document.getElementById('sg').innerHTML=
   document.getElementById('sg').innerHTML=
@@ -1275,7 +1938,9 @@ function trFij(c,n,d,f,q,t,sapNorm,sapCost,fijId){
       '<button class="fij-toggle fij-' + (!isNorm?'on':'off') + '" id="btn-c-'+fijId+'" data-fij="'+fijId+'" data-zona="A4" data-norm="'+sapNorm+'" data-cost="'+sapCost+'">Costera</button>' +
     '</div>' +
     '<span class="sap-copy-btn sap-fij" id="sap-'+fijId+'" data-sap="'+sapActual+'" title="Copiar SKU">'+sapActual+'</span>';
+  var chkFijTd = '<td style="text-align:center;padding:0 4px;"><input type="checkbox" class="sap-chk" data-sap="'+sapActual+'" data-item="'+n+'" style="cursor:pointer;accent-color:var(--ac);width:14px;height:14px;"></td>';
   return '<tr>' +
+    chkFijTd +
     '<td><span class="dot" style="background:'+c+'"></span>'+n+'</td>' +
     '<td>'+d+'</td>' +
     '<td class="fml">'+f+'</td>' +
@@ -1294,6 +1959,10 @@ function toggleFij(fijId, sapNorm, sapCost, zona){
   sapEl.textContent = sap;
   if(btnN){ btnN.className = 'fij-toggle ' + (zona==='A2' ? 'fij-on' : 'fij-off'); }
   if(btnC){ btnC.className = 'fij-toggle ' + (zona==='A4' ? 'fij-on' : 'fij-off'); }
+  // Sincronizar el checkbox de copiado multiple con el codigo SAP vigente
+  var row = sapEl.closest('tr');
+  var chk = row ? row.querySelector('.sap-chk') : null;
+  if(chk){ chk.setAttribute('data-sap', sap); }
 }
 
 function exCSV(){
@@ -1563,13 +2232,84 @@ window.onload=function(){
 };
 </script>
   <!-- CREDITO -->
-  <div style="position:fixed;bottom:0;left:0;right:0;height:28px;background:rgba(9,14,26,0.97);
-    border-top:1px solid rgba(30,45,80,0.5);display:flex;align-items:center;justify-content:center;
-    gap:7px;font-size:11px;color:var(--tx3);font-family:'Exo 2',sans-serif;letter-spacing:0.5px;z-index:100;">
-    <span style="opacity:0.5;">Desarrollado por</span>
-    <span style="color:var(--tx2);opacity:0.65;letter-spacing:0.8px;">Luis Abarca Meza</span>
-    <span style="opacity:0.25;">·</span>
-    <span style="font-size:10px;opacity:0.4;">Cubicador Solar FV v3.1 · Dartel S.A.</span>
+  
+<div id="tutorial-overlay" style="display:none;position:fixed;inset:0;background:transparent;z-index:9000;pointer-events:none;"></div>
+<div id="tut-spotlight" style="display:none;position:fixed;border:3px solid var(--ac);border-radius:8px;
+  z-index:9050;pointer-events:none;box-shadow:0 0 0 3000px rgba(0,0,0,.6);transition:all .3s;"></div>
+<div id="tutorial-box" style="display:none;position:fixed;z-index:9100;background:var(--panel);
+  border:2px solid var(--ac);border-radius:14px;padding:18px;width:300px;box-shadow:0 20px 50px rgba(0,0,0,.55);transition:top .3s,left .3s;">
+  <div id="tut-step-label" style="font-family:Rajdhani,sans-serif;font-size:10px;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--ac);font-weight:700;margin-bottom:8px;"></div>
+  <span id="tut-icon" style="font-size:28px;display:block;margin-bottom:8px;"></span>
+  <div id="tut-title" style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:8px;"></div>
+  <div id="tut-desc" style="font-size:12px;color:var(--tx2);line-height:1.65;margin-bottom:4px;"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--b1);">
+    <div id="tut-dots" style="display:flex;gap:5px;"></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="endTutorial()" style="background:none;border:none;color:var(--tx3);
+        font-size:11px;cursor:pointer;font-family:Rajdhani,sans-serif;letter-spacing:1px;">✕ Cerrar</button>
+      <button id="tut-next-btn" onclick="nextStep()" style="background:var(--ac);border:none;
+        border-radius:6px;padding:7px 16px;color:#04121f;font-weight:700;
+        font-family:Rajdhani,sans-serif;font-size:12px;cursor:pointer;letter-spacing:.5px;">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<iframe name="sug-hidden-iframe" style="display:none"></iframe>
+<form id="sug-form" action="https://formsubmit.co/luisabarca1405@gmail.com" method="POST" target="sug-hidden-iframe" style="display:none">
+  <input type="hidden" name="_subject" id="sug-f-subject">
+  <input type="hidden" name="_template" value="box">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="Nombre" id="sug-f-nombre">
+  <input type="hidden" name="Tipo" id="sug-f-tipo">
+  <input type="hidden" name="Sugerencia" id="sug-f-mensaje">
+</form>
+<div id="modal-buzon" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:1000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--panel);border:1px solid var(--b1);border-radius:12px;
+    width:100%;max-width:460px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);">
+    <div style="background:var(--bg3);padding:13px 18px;display:flex;justify-content:space-between;
+      align-items:center;border-bottom:1px solid var(--b1);">
+      <div style="font-family:Rajdhani,sans-serif;font-size:13px;font-weight:700;
+        letter-spacing:2px;text-transform:uppercase;color:var(--ac3);">✉ Buzón de sugerencias</div>
+      <button onclick="cerrarModal('modal-buzon')" style="background:none;border:none;
+        color:var(--tx3);font-size:18px;cursor:pointer;line-height:1;">✕</button>
+    </div>
+    <div style="padding:18px;">
+      <p style="font-size:11px;color:var(--tx2);margin:0 0 14px;">Tus sugerencias nos ayudan a mejorar el cubicador.</p>
+      <div class="fl" style="margin-bottom:8px;"><label>Nombre (opcional)</label>
+        <input type="text" id="buz-nombre" placeholder="Ej: Juan Pérez" style="font-size:12px;"></div>
+      <div class="fl" style="margin-bottom:8px;"><label>Tipo</label>
+        <select id="buz-tipo" style="font-size:12px;">
+          <option value="Mejora">💡 Mejora o nueva función</option>
+          <option value="Error">🐛 Reportar un error</option>
+          <option value="Panel">☀ Solicitar nuevo panel</option>
+          <option value="Otro">💬 Otro</option>
+        </select></div>
+      <div class="fl" style="margin-bottom:14px;"><label>Mensaje</label>
+        <textarea id="buz-mensaje" rows="4" placeholder="Describe tu sugerencia..."
+          style="font-size:12px;resize:vertical;min-height:80px;background:var(--bg3);
+          border:1px solid var(--b2);border-radius:6px;color:var(--tx);padding:8px;
+          font-family:Exo 2,sans-serif;width:100%;box-sizing:border-box;"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button onclick="cerrarModal('modal-buzon')" style="padding:6px 14px;background:var(--bg3);
+          border:1px solid var(--b2);border-radius:5px;color:var(--tx2);
+          font-family:Rajdhani,sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;">Cancelar</button>
+        <button id="sug-btn" onclick="enviarSugerencia()" style="padding:6px 14px;background:var(--ac3);
+          border:1px solid var(--ac3);border-radius:5px;color:#fff;
+          font-family:Rajdhani,sans-serif;font-size:12px;letter-spacing:1px;cursor:pointer;font-weight:600;">✉ Enviar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="position:fixed;bottom:0;left:0;right:0;height:30px;background:rgba(9,14,26,0.97);
+    border-top:1px solid var(--b1);display:flex;align-items:center;justify-content:center;
+    gap:8px;font-size:12px;color:var(--tx3);font-family:'Exo 2',sans-serif;letter-spacing:1px;z-index:100;">
+    <span style="color:var(--tx2);">Desarrollado por</span>
+    <span style="color:var(--ac);font-weight:700;font-size:13px;letter-spacing:1.5px;font-family:'Rajdhani',sans-serif;text-transform:uppercase;">Luis Abarca Meza</span>
+    <span style="color:var(--b2);">|</span>
+    <span style="color:var(--tx3);font-size:10px;">Cubicador Solar FV v3.1 · Dartel S.A.</span>
   </div>
 </body>
 </html>
